@@ -403,8 +403,8 @@ function hash(pos){let a=0,b=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=
 const Engine={elo:2100,bril:1,search(pos){return new Srch().run(pos,this.elo,this.bril)},
  fmt(s){if(Math.abs(s)>MATE-100){return(s>0?'+':'-')+'M'+Math.floor((MATE-Math.abs(s)+1)/2)}return(s>=0?'+':'')+(s/100).toFixed(2)}};
 ({Pos,Engine,isW});
-</script>
-<script>
+  </script>
+  <script>
 const VER='v0.4.0';
 const SRC=document.getElementById('core').textContent;
 const {Pos,Engine,isW}=(0,eval)(SRC);
