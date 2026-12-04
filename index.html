@@ -349,5 +349,56 @@ async function suggest(){const bk=bookMove();
  if(r.reply)t+='\nLikely reply: '+nice(r.reply)+' ('+r.rconf+'%)';
  status(t)}
   </script>
+ <script>
+function arrow(){const H=S.hint;if(!H)return'';
+ const f=v=>S.uw?v:7-v,x1=f(H.fc)+.5,y1=f(H.fr)+.5,x2=f(H.tc)+.5,y2=f(H.tr)+.5,
+ a=Math.atan2(y2-y1,x2-x1),cs=Math.cos(a),sn=Math.sin(a),hd=.3,
+ tx=x2-cs*.4,ty=y2-sn*.4,bx=tx-cs*hd*.7,by=ty-sn*hd*.7,
+ px=tx-Math.cos(a-.5)*hd,py=ty-Math.sin(a-.5)*hd,
+ qx=tx-Math.cos(a+.5)*hd,qy=ty-Math.sin(a+.5)*hd,col='rgba(30,110,230,.9)';
+ return'<svg class="arw" viewBox="0 0 8 8"><line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+col+'" stroke-width=".18" stroke-linecap="round"/><polygon points="'+tx+','+ty+' '+px+','+py+' '+qx+','+qy+'" fill="'+col+'"/></svg>'}
+
+function render(){const b=S.pos.b,H=S.hint,L=S.last;let h='';
+ for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){
+  const r=S.uw?dr:7-dr,c=S.uw?dc:7-dc,p=b[r][c],lt=(r+c)%2===0,base=lt?LI[S.th]:DA[S.th],
+   hx=n=>'#'+n.toString(16).padStart(6,'0'),cc=hx(lt?DA[S.th]:LI[S.th]);
+  let col=hx(base);
+  const isT=S.tg.some(m=>m.tr===r&&m.tc===c);
+  if(S.sel&&S.sel[0]===r&&S.sel[1]===c)col=bl(base,0xF2D544,.8);
+  else if(isT)col=bl(base,p===' '?0x3E9B4F:0xD9534F,.5);
+  else if(H&&((r===H.fr&&c===H.fc)||(r===H.tr&&c===H.tc)))col=bl(base,0x4A90D9,.6);
+  else if(L&&((r===L.fr&&c===L.fc)||(r===L.tr&&c===L.tc)))col=bl(base,0xF2D544,.45);
+  h+='<div class="sq" data-r="'+r+'" data-c="'+c+'" style="background:'+col+'">'
+   +(p===' '?'':'<i class="'+(isW(p)?'w':'b')+'">'+SYM[p.toLowerCase()]+'\uFE0E</i>')
+   +(dc===0?'<span class="co" style="top:2px;left:3px;color:'+cc+'">'+(8-r)+'</span>':'')
+   +(dr===7?'<span class="co" style="bottom:1px;right:3px;color:'+cc+'">'+String.fromCharCode(97+c)+'</span>':'')
+   +(H&&S.pct>0&&r===H.tr&&c===H.tc?'<span class="pc">'+S.pct+'%</span>':'')
+   +(S.badge&&S.badge[0]===r&&S.badge[1]===c?'<b class="bd">!!</b>':'')+'</div>'}
+ $('board').innerHTML=h+arrow()}
+
+$('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||S.over||S.busy)return;
+ const r=+q.dataset.r,c=+q.dataset.c,p=S.pos;if(S.vs&&p.w!==S.uw)return;
+ if(S.sel){const o=S.tg.filter(m=>m.tr===r&&m.tc===c);
+  if(o.length){if(o.length>1)pick('Promote to',o.map(m=>PN[m.pr]),i=>play(o[i]));else play(o[0]);return}}
+ const t=p.b[r][c];
+ if(t!==' '&&isW(t)===p.w){if(S.sel&&S.sel[0]===r&&S.sel[1]===c)clr();else{S.sel=[r,c];S.tg=p.lf(r,c)}}else clr();
+ render()};
+
+function start(vs){S.vs=vs;S.uw=true;$('bSide').textContent='Side: WHITE';$('bDone').style.display=vs?'none':'';
+ $('menu').style.display='none';$('game').style.display='flex';reset()}
+function menu(){stopWorker();S.gid++;$('game').style.display='none';$('menu').style.display='flex'}
+
+$('mPlay').onclick=()=>start(true);
+$('mAn').onclick=()=>start(false);
+$('mHist').onclick=showHist;
+$('bGear').onclick=settings;
+$('bSide').onclick=()=>{S.uw=!S.uw;$('bSide').textContent='Side: '+(S.uw?'WHITE':'BLACK');reset()};
+$('bNew').onclick=reset;
+$('bDone').onclick=()=>{if(!S.over&&!S.busy&&S.pend)play(S.pend)};
+$('bMore').onclick=()=>pick('More',['Undo move','Settings','Back to menu'],i=>{
+ if(i===0)undo();else if(i===1)settings();else menu()});
+</script>
+</body>
+</html>
 </body>
 </html>
