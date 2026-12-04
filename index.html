@@ -378,12 +378,13 @@ function arrow(){const H=S.hint;if(!H)return'';
  qx=tx-Math.cos(a+.5)*hd,qy=ty-Math.sin(a+.5)*hd,col='rgba(30,110,230,.9)';
  return'<svg class="arw" viewBox="0 0 8 8"><line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+col+'" stroke-width=".18" stroke-linecap="round"/><polygon points="'+tx+','+ty+' '+px+','+py+' '+qx+','+qy+'" fill="'+col+'"/></svg>'}
 
-function render(){const b=S.pos.b,H=S.hint,L=S.last;let h='';
+const LS=['','★','!','✓','?!','?','??','F'],LC=['','#81B64C','#5C8BB0','#96AF8B','#F7C631','#FFA459','#CA3431','#8B8987'];
+function render(){const b=S.pos.b,H=S.hint,L=S.last,LB=(S.lab&&S.lbl&&S.lbl.g===S.gid)?S.lbl:null,dl=LB?S.played.length-LB.n:-1,showL=!!LB&&dl>=0&&dl<=(S.vs?1:0);let h='';
  for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){
   const r=S.uw?dr:7-dr,c=S.uw?dc:7-dc,p=b[r][c],lt=(r+c)%2===0,base=lt?LI[S.th]:DA[S.th],
    hx=n=>'#'+n.toString(16).padStart(6,'0'),cc=hx(lt?DA[S.th]:LI[S.th]);
   let col=hx(base);
-  const isT=S.tg.some(m=>m.tr===r&&m.tc===c);
+  const isT=S.tg.some(m=>m.tr===r&&m.tc===c),isB=S.badge&&S.badge[0]===r&&S.badge[1]===c;
   if(S.sel&&S.sel[0]===r&&S.sel[1]===c)col=bl(base,0xF2D544,.8);
   else if(isT)col=bl(base,p===' '?0x3E9B4F:0xD9534F,.5);
   else if(H&&((r===H.fr&&c===H.fc)||(r===H.tr&&c===H.tc)))col=bl(base,0x4A90D9,.6);
@@ -393,7 +394,8 @@ function render(){const b=S.pos.b,H=S.hint,L=S.last;let h='';
    +(dc===0?'<span class="co" style="top:2px;left:3px;color:'+cc+'">'+(8-r)+'</span>':'')
    +(dr===7?'<span class="co" style="bottom:1px;right:3px;color:'+cc+'">'+String.fromCharCode(97+c)+'</span>':'')
    +(H&&S.pct>0&&r===H.tr&&c===H.tc?'<span class="pc">'+S.pct+'%</span>':'')
-   +(S.badge&&S.badge[0]===r&&S.badge[1]===c?'<b class="bd">!!</b>':'')+'</div>'}
+   +(isB?'<b class="bd">!!</b>':'')
+   +(showL&&!isB&&LB.r===r&&LB.c===c?'<b class="lb" style="background:'+LC[LB.t]+'">'+LS[LB.t]+'</b>':'')+'</div>'}
  $('board').innerHTML=h+arrow()}
 
 $('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||S.over||S.busy)return;
