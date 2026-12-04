@@ -230,6 +230,7 @@ Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
  const top=cl(rk[0].s),loss=top-mine;
  if(loss<=10){const sec=rk.length>1?cl(rk[1].s):top;return top-sec>=150?2:1}
  if(loss<=50)return 3;if(loss<=100)return 4;if(loss<=250)return 5;return 6};
+  ({Pos,Engine,isW,hash});
   </script>
   <script>
 const VER='v0.4.0';
