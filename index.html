@@ -221,7 +221,14 @@ Engine.hint=function(pos){const r=this.search(pos);if(!r.move)return r;const S=n
  const af=pos.copy();af.make(r.move);
  if(af.legal().length){const op=S.rank(af,3,700);if(op.length){r.reply=op[0].m;r.rconf=pct(op,r.reply,op.partial)}}
  return r};
-({Pos,Engine,isW,hash});
+Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
+ const rk=new Srch().rank(pos,3,1200);if(!rk.length||rk.partial)return 3;
+ const cl=s=>Math.max(-1500,Math.min(1500,s));
+ let mine=null;for(const c of rk)if(same(c.m,mv)){mine=cl(c.s);break}
+ if(mine===null)return 3;
+ const top=cl(rk[0].s),loss=top-mine;
+ if(loss<=10){const sec=rk.length>1?cl(rk[1].s):top;return top-sec>=150?2:1}
+ if(loss<=50)return 3;if(loss<=100)return 4;if(loss<=250)return 5;return 6};
   </script>
   <script>
 const VER='v0.4.0';
