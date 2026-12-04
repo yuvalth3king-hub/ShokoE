@@ -7,242 +7,49 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ShokoEngine">
 <meta name="theme-color" content="#262421">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
 <title>ShokoEngine</title>
 <style>
-:root{
- --bg:#262421;
- --panel:#302E2B;
- --btn:#3D3A37;
- --ac:#81B64C;
- --tx:#E8E6E3;
- --mu:#9B9792;
- --sq:40px;
- --bs:calc(var(--sq)*8);
-}
-
-*{
- box-sizing:border-box;
- -webkit-tap-highlight-color:transparent;
-}
-
-html,body{
- margin:0;
- min-height:100%;
- background:var(--bg);
- color:var(--tx);
- font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-
-body{
- background:
-  radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%);
-}
-
-#app{
- min-height:100dvh;
- display:flex;
- flex-direction:column;
- align-items:center;
- padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 10px);
-}
-
-.menu{
- flex:1;
- display:flex;
- flex-direction:column;
- justify-content:center;
- align-items:center;
- width:min(100%,360px);
- gap:13px;
-}
-
-.menu h1{
- font-size:36px;
- font-weight:800;
- letter-spacing:-1.2px;
- margin:0;
-}
-
-.menu p{
- margin:0 0 30px;
- color:var(--mu);
- font-size:14px;
- letter-spacing:.3px;
-}
-
-.btn{
- flex:1;
- min-height:44px;
- border:1px solid #ffffff0c;
- border-radius:7px;
- background:var(--btn);
- color:var(--tx);
- font:inherit;
- font-size:12px;
- font-weight:650;
- cursor:pointer;
- transition:background .15s,border-color .15s,transform .15s;
-}
-
-.btn.p{
- background:var(--ac);
- color:#1b1b1b;
- border-color:transparent;
-}
-
-.btn:active{
- transform:scale(.98);
- filter:brightness(1.12);
-}
-
-.menu .btn{
- width:100%;
- flex:none;
- height:52px;
- font-size:15px;
- letter-spacing:.2px;
-}
-
-#game{
- display:none;
- flex-direction:column;
- align-items:center;
- width:var(--bs);
- gap:9px;
-}
-
-.card{
- background:var(--panel);
- border:1px solid #ffffff0a;
- border-radius:7px;
- padding:10px 12px;
- text-align:center;
- width:calc(100% - 16px);
-}
-
-#info{
- color:var(--ac);
- font-size:13px;
- visibility:hidden;
-}
-
-.row{
- display:flex;
- gap:6px;
- width:100%;
-}
-
-#board{
- display:grid;
- grid-template-columns:repeat(8,var(--sq));
- grid-template-rows:repeat(8,var(--sq));
- width:var(--bs);
- height:var(--bs);
- flex:none;
- direction:ltr;
- border:2px solid #302E2B;
- box-shadow:0 8px 28px #0005;
-}
-
-.sq{
- width:var(--sq);
- height:var(--sq);
- overflow:hidden;
- position:relative;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:calc(var(--sq)*.74);
- line-height:1;
- user-select:none;
- cursor:pointer;
-}
-
+:root{--bg:#262421;--panel:#302E2B;--btn:#3D3A37;--ac:#81B64C;--tx:#E8E6E3;--mu:#9B9792;--sq:40px;--bs:calc(var(--sq)*8)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
+#app{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 10px)}
+.menu{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;width:min(100%,360px);gap:13px}
+.menu h1{font-size:36px;font-weight:800;letter-spacing:-1.2px;margin:0}
+.menu p{margin:0 0 30px;color:var(--mu);font-size:14px;letter-spacing:.3px}
+.btn{flex:1;min-height:44px;border:1px solid #ffffff0c;border-radius:7px;background:var(--btn);color:var(--tx);font:inherit;font-size:12px;font-weight:650;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.btn.p{background:var(--ac);color:#1b1b1b;border-color:transparent}
+.btn:active{transform:scale(.98);filter:brightness(1.12)}
+.menu .btn{width:100%;flex:none;height:52px;font-size:15px;letter-spacing:.2px}
+#game{display:none;flex-direction:column;align-items:center;width:var(--bs);gap:9px}
+.card{background:var(--panel);border:1px solid #ffffff0a;border-radius:7px;padding:10px 12px;text-align:center;width:calc(100% - 16px);white-space:pre-line}
+.top{display:flex;gap:6px;width:100%}
+.top .card{flex:1;width:auto}
+#bGear{flex:none;width:46px;font-size:20px}
+#info{color:var(--ac);font-size:13px;visibility:hidden}
+.row{display:flex;gap:6px;width:100%}
+#ev{position:relative;width:100%;height:16px;background:#1b1b1b;border-radius:4px;overflow:hidden}
+#evf{position:absolute;left:0;top:0;bottom:0;width:50%;background:#eee;transition:width .3s}
+#evt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 10px system-ui;color:#fff;mix-blend-mode:difference}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,var(--sq));grid-template-rows:repeat(8,var(--sq));width:var(--bs);height:var(--bs);flex:none;direction:ltr;border:2px solid #302E2B;box-shadow:0 8px 28px #0005}
+.sq{width:var(--sq);height:var(--sq);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sq)*.74);line-height:1;user-select:none;cursor:pointer}
 .sq i{font-style:normal}
 .w{color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 .b{color:#1a1a1a;text-shadow:0 0 4px #fff,0 0 2px #fff}
-
-.bd{
- position:absolute;
- top:3%;
- right:3%;
- width:38%;
- height:38%;
- border-radius:50%;
- background:#1BACA6;
- border:2px solid #fff;
- color:#fff;
- font:700 calc(var(--bs)/8*.24)/1 system-ui;
- display:flex;
- align-items:center;
- justify-content:center;
-}
-
- .cl,.cf{position:absolute;font:700 calc(var(--sq)*.22)/1 system-ui;font-style:normal;pointer-events:none}
-.cl{top:4%;left:5%}
-.cf{bottom:3%;right:5%}
-
- .foot{
- margin-top:auto;
- padding:8px 14px;
- background:var(--panel);
- border:1px solid #ffffff0a;
- border-radius:7px;
- color:var(--mu);
- font-size:12px;
-}
-
-.foot a{
- color:var(--ac);
- font-weight:700;
- text-decoration:none;
-}
-
-#dlg{
- position:fixed;
- inset:0;
- background:#0009;
- display:none;
- align-items:center;
- justify-content:center;
- z-index:9;
- padding:16px;
-}
-
-#dlg div{
- background:var(--panel);
- border:1px solid #ffffff12;
- border-radius:9px;
- width:min(86vw,320px);
- padding:9px;
- box-shadow:0 12px 40px #0008;
-}
-
-#dlg h3{
- margin:8px 10px;
- font-size:15px;
-}
-
-#dlg button{
- display:block;
- width:100%;
- text-align:left;
- padding:13px 12px;
- border:0;
- background:none;
- color:var(--tx);
- font:inherit;
- border-radius:6px;
-}
-
-#dlg button:active{
- background:var(--btn);
-}
-
-@media(max-width:360px){
- .menu h1{font-size:32px}
- .menu{width:min(100%,320px)}
-}
+.arw{position:absolute;left:0;top:0;width:var(--bs);height:var(--bs);pointer-events:none;z-index:3}
+.co{position:absolute;font:700 calc(var(--sq)*.2)/1 system-ui;pointer-events:none}
+.pc{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#262421e6;color:#fff;font:700 calc(var(--sq)*.22)/1 system-ui;padding:2px 5px;border-radius:99px;z-index:2}
+.bd{position:absolute;top:3%;right:3%;width:38%;height:38%;border-radius:50%;background:#1BACA6;border:2px solid #fff;color:#fff;font:700 calc(var(--bs)/8*.24)/1 system-ui;display:flex;align-items:center;justify-content:center}
+.foot{margin-top:auto;padding:8px 14px;background:var(--panel);border:1px solid #ffffff0a;border-radius:7px;color:var(--mu);font-size:12px}
+.foot a{color:var(--ac);font-weight:700;text-decoration:none}
+#dlg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#dlg div{background:var(--panel);border:1px solid #ffffff12;border-radius:9px;width:min(86vw,320px);max-height:80vh;overflow:auto;padding:9px;box-shadow:0 12px 40px #0008}
+#dlg h3{margin:8px 10px;font-size:15px}
+#dlg button{display:block;width:100%;text-align:left;padding:13px 12px;border:0;background:none;color:var(--tx);font:inherit;border-radius:6px}
+#dlg button:active{background:var(--btn)}
+@media(max-width:360px){.menu h1{font-size:32px}.menu{width:min(100%,320px)}}
 </style>
 </head>
 <body>
@@ -251,9 +58,11 @@ body{
   <h1>ShokoEngine</h1><p>Your chess analysis engine</p>
   <button class="btn p" id="mPlay">Play vs Engine</button>
   <button class="btn" id="mAn">Find Best Move</button>
+  <button class="btn" id="mHist">History</button>
  </div>
  <div id="game">
-  <div class="card" id="status"></div>
+  <div class="top"><div class="card" id="status"></div><button class="btn" id="bGear">&#9881;</button></div>
+  <div id="ev"><i id="evf"></i><span id="evt">0.00</span></div>
   <div id="board"></div>
   <div class="row">
    <button class="btn" id="bSide">Side: WHITE</button>
