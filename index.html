@@ -38,7 +38,9 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
 .sq i{font-style:normal}
 .w{color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 .b{color:#1a1a1a;text-shadow:0 0 4px #fff,0 0 2px #fff}
-.arw{position:absolute;left:0;top:0;width:var(--bs);height:var(--bs);pointer-events:none;z-index:3}
+#board{touch-action:none}
+#ghost{position:fixed;pointer-events:none;z-index:20;transform:translate(-50%,-50%);font-size:calc(var(--sq)*.74*1.35);line-height:1}
+ .arw{position:absolute;left:0;top:0;width:var(--bs);height:var(--bs);pointer-events:none;z-index:3}
 .co{position:absolute;font:700 calc(var(--sq)*.2)/1 system-ui;pointer-events:none}
 .pc{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#262421e6;color:#fff;font:700 calc(var(--sq)*.22)/1 system-ui;padding:2px 5px;border-radius:99px;z-index:2}
 .lbx{position:absolute;width:calc(var(--sq)*.5);height:calc(var(--sq)*.5);border-radius:50%;border:2px solid #fff;color:#fff;font:800 calc(var(--sq)*.27)/1 system-ui;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;box-shadow:0 2px 6px #0008;text-shadow:0 1px 2px #0006}
@@ -230,6 +232,20 @@ Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
  const top=cl(rk[0].s),loss=top-mine;
  if(loss<=10){const sec=rk.length>1?cl(rk[1].s):top;return top-sec>=150?2:1}
  if(loss<=50)return 3;if(loss<=100)return 4;if(loss<=250)return 5;return 6};
+  Engine.acc=100;
+Engine.degrade=function(pos,r,full){const acc=Engine.acc;
+ if(!r||!r.move||acc>=100||Math.random()*100<acc)return;
+ const rk=new Srch().rank(pos,3,700);if(rk.length<2)return;
+ const top=rk[0].s,margin=(100-acc)*8,
+  pool=rk.filter(c=>!same(c.m,r.move)&&top-c.s<=margin);
+ if(!pool.length)return;
+ const pk=pool[Math.floor(Math.random()*pool.length)].m;
+ r.move=pk;r.brilliant=false;
+ if(!full)return;
+ r.conf=pct(rk,pk,rk.partial);r.reply=null;r.rconf=0;
+ const af=pos.copy();af.make(pk);
+ if(af.legal().length){const op=new Srch().rank(af,3,700);
+  if(op.length){r.reply=op[0].m;r.rconf=pct(op,r.reply,op.partial)}}};
   ({Pos,Engine,isW,hash});
   </script>
   <script>
@@ -272,9 +288,9 @@ const CK='shoko_cfg',HK='shoko_hist';
 function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
 function loadCfg(){const c=ld(CK,{});if(LEVELS.includes(c.elo))Engine.elo=c.elo;if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
+ if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
  S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab}
-function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab})}
-
+function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab})}
 function record(e){if(S.rec)return;S.rec=true;let r='D';
  if(e.startsWith('Checkmate'))r=((!S.pos.w)===S.uw)?'W':'L';
  const h=ld(HK,[]);h.unshift({vs:S.vs,r:r,w:S.uw,elo:Engine.elo,pl:S.played.length,t:Date.now()});sv(HK,h.slice(0,60))}
@@ -289,13 +305,14 @@ function showHist(){const h=ld(HK,[]),it=[];
  pick('History',it,i=>{if(i===it.length-1)pick('Clear all history?',['Clear','Cancel'],j=>{if(j===0)sv(HK,[])})})}
 
 function settings(){
- pick('Settings',['Engine Level: '+Engine.elo,'Theme: '+TN[S.th],'Brilliant moves: '+BN[Engine.bril],'Move labels: '+(S.lab?'On':'Off'),'Gambit: '+(S.gam?'On':'Off'),'Trap: '+(S.trp?'On':'Off'),'Close'],i=>{
-  if(i===6)return;
+ pick('Settings',['Engine Level: '+Engine.elo,'Theme: '+TN[S.th],'Brilliant moves: '+BN[Engine.bril],'Move labels: '+(S.lab?'On':'Off'),'Accuracy: '+Engine.acc+'%','Gambit: '+(S.gam?'On':'Off'),'Trap: '+(S.trp?'On':'Off'),'Close'],i=>{
+  if(i===7)return;
   if(i===0){pick('Engine Level (Elo)',LEVELS.map(String),j=>{Engine.elo=LEVELS[j];saveCfg();settings()});return}
   if(i===1){S.th=(S.th+1)%TN.length;if(S.pos)render()}
   else if(i===2)Engine.bril=(Engine.bril+1)%3;
   else if(i===3){S.lab=!S.lab;if(S.pos)render()}
-  else if(i===4){S.gam=!S.gam;if(!S.gam&&!S.trp)info('')}
+  else if(i===4)Engine.acc=Engine.acc<=70?100:Engine.acc-5;
+  else if(i===5){S.gam=!S.gam;if(!S.gam&&!S.trp)info('')}
   else{S.trp=!S.trp;if(!S.gam&&!S.trp)info('')}
   saveCfg();settings()})}
 
@@ -308,9 +325,9 @@ function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+M
 /* ---------- engine in a worker (falls back to main thread) ---------- */
 function stopWorker(){if(wk){wk.terminate();wk=null}}
 function think(pos,full){return new Promise(res=>{
- const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril};
- const sync=()=>setTimeout(()=>res(full?Engine.hint(pos.copy()):Engine.search(pos.copy())),40);
- try{if(!wk){const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);r.id=e.data.id;postMessage(r)};";
+ const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril,acc:Engine.acc};
+ const sync=()=>setTimeout(()=>{const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());Engine.degrade(pos.copy(),r,full);res(r)},40);
+ try{if(!wk){const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
    wk=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))}
   wk.onmessage=e=>{if(e.data.id===id)res(e.data)};wk.onerror=()=>{wk=null;sync()};wk.postMessage(job)}catch(_){sync()}})}
 
@@ -403,7 +420,7 @@ function render(){const b=S.pos.b,H=S.hint,L=S.last,LB=(S.lab&&S.lbl&&S.lbl.g===
   lb='<b class="lbx" style="left:calc(var(--sq)*'+(dc+1)+' - var(--sq)*.34);top:calc(var(--sq)*'+dr+' - var(--sq)*.14);background:'+LC[LB.t]+'">'+LS[LB.t]+'</b>'}
  $('board').innerHTML=h+arrow()+lb}
 
-$('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||S.over||S.busy)return;
+$('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||S.over||S.busy||(S.noClick&&Date.now()<S.noClick))return;
  const r=+q.dataset.r,c=+q.dataset.c,p=S.pos;if(S.vs&&p.w!==S.uw)return;
  if(S.sel){const o=S.tg.filter(m=>m.tr===r&&m.tc===c);
   if(o.length){if(o.length>1)pick('Promote to',o.map(m=>PN[m.pr]),i=>play(o[i]));else play(o[0]);return}}
@@ -424,6 +441,33 @@ $('bNew').onclick=reset;
 $('bDone').onclick=()=>{if(!S.over&&!S.busy&&S.pend)play(S.pend)};
 $('bMore').onclick=()=>pick('More',['Undo move','Settings','Back to menu'],i=>{
  if(i===0)undo();else if(i===1)settings();else menu()});
+  (function(){
+ const bd=$('board');let D=null,ghost=null;
+ function can(r,c){if(S.over||S.busy)return false;const p=S.pos;if(S.vs&&p.w!==S.uw)return false;
+  const t=p.b[r][c];return t!==' '&&isW(t)===p.w}
+ function cell(x,y){const rc=bd.getBoundingClientRect(),cw=(rc.width-4)/8;
+  return{dr:Math.floor((y-rc.top-2)/cw),dc:Math.floor((x-rc.left-2)/cw),cw:cw}}
+ bd.addEventListener('pointerdown',e=>{const q=e.target.closest('.sq');if(!q)return;
+  D={r:+q.dataset.r,c:+q.dataset.c,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};
+  try{bd.setPointerCapture(e.pointerId)}catch(_){}});
+ bd.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;
+  if(!D.on){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<6||!can(D.r,D.c))return;
+   D.on=true;S.sel=[D.r,D.c];S.tg=S.pos.lf(D.r,D.c);render();
+   const pc=bd.querySelector('.sq[data-r="'+D.r+'"][data-c="'+D.c+'"] i');if(pc)pc.style.visibility='hidden';
+   const ch=S.pos.b[D.r][D.c];ghost=document.createElement('div');ghost.id='ghost';
+   ghost.className=isW(ch)?'w':'b';ghost.textContent=SYM[ch.toLowerCase()]+'\uFE0E';document.body.appendChild(ghost)}
+  ghost.style.left=e.clientX+'px';ghost.style.top=(e.clientY-cell(e.clientX,e.clientY).cw*.4)+'px';
+  e.preventDefault()});
+ function end(e,cancel){if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(!d.on)return;
+  S.noClick=Date.now()+400;if(ghost){ghost.remove();ghost=null}
+  if(cancel){render();return}
+  const k=cell(e.clientX,e.clientY),dr=Math.floor((e.clientY-k.cw*.4-bd.getBoundingClientRect().top-2)/k.cw),dc=k.dc;
+  if(dr>=0&&dr<8&&dc>=0&&dc<8){const r=S.uw?dr:7-dr,c=S.uw?dc:7-dc,o=S.tg.filter(m=>m.tr===r&&m.tc===c);
+   if(o.length){if(o.length>1){render();pick('Promote to',o.map(m=>PN[m.pr]),i=>play(o[i]))}else play(o[0]);return}}
+  render()}
+ bd.addEventListener('pointerup',e=>end(e,false));
+ bd.addEventListener('pointercancel',e=>end(e,true));
+})();
 </script>
 </body>
 </html>
