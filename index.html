@@ -540,12 +540,44 @@ function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+M
 
 /* ---------- engine in a worker (falls back to main thread) ---------- */
 function stopWorker(){if(wk){wk.terminate();wk=null}}
-function think(pos,full){return new Promise(res=>{
- const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril,acc:Engine.acc};
- const sync=()=>setTimeout(()=>{const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());Engine.degrade(pos.copy(),r,full);res(r)},40);
- try{if(!wk){const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
-   wk=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))}
-  wk.onmessage=e=>{if(e.data.id===id)res(e.data)};wk.onerror=()=>{wk=null;sync()};wk.postMessage(job)}catch(_){sync()}})}
+function think(pos,full){
+ if(activeEngine==='stockfish'){
+  return stockfishAnalyze(toFEN(pos),12).then(r=>{
+   const move=uciToMove(r.bestmove,pos);
+   if(!move)throw new Error('Invalid Stockfish move');
+   return {
+    move,
+    score:r.score,
+    bestmove:r.bestmove
+   };
+  });
+ }
+
+ return new Promise(res=>{
+  const id=++JOB;
+  const job={
+   id,full,
+   pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},
+   elo:Engine.elo,bril:Engine.bril,acc:Engine.acc
+  };
+
+  const sync=()=>setTimeout(()=>{
+   const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());
+   Engine.degrade(pos.copy(),r,full);
+   res(r);
+  },40);
+
+  try{
+   if(!wk){
+    const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
+    wk=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+   }
+   wk.onmessage=e=>{if(e.data.id===id)res(e.data)};
+   wk.onerror=()=>{wk=null;sync()};
+   wk.postMessage(job);
+  }catch(_){sync()}
+ });
+}
 
 let lw=null,LID=0;
 function labelMove(pos,mv){return new Promise(res=>{
