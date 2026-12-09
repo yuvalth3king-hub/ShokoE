@@ -460,7 +460,7 @@ const CK='shoko_cfg',HK='shoko_hist';
 function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
 function loadCfg(){
- const c=ld(CK,{});
+ const c=ld(CK,{})||{};
  if(LEVELS.includes(c.elo))Engine.elo=c.elo;
  if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
  if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
