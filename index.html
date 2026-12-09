@@ -213,6 +213,9 @@ function initStockfish(){
     return;
    }
 
+   let score=0;
+   let bestMove=null;
+
    const timeout=setTimeout(()=>{
     sfPending=null;
     sfWorker.postMessage('stop');
@@ -223,17 +226,37 @@ function initStockfish(){
     clearTimeout(timeout);
 
     const parts=line.trim().split(/\s+/);
-    const move=parts[1];
+    bestMove=parts[1];
 
-    if(!move||move==='(none)'){
+    if(!bestMove||bestMove==='(none)'){
      reject(new Error('No legal move'));
      return;
     }
 
     resolve({
-     bestmove:move,
+     bestmove:bestMove,
+     score,
      raw:line
     });
+   };
+
+   sfWorker.onmessage=e=>{
+    const line=String(e.data);
+
+    const match=line.match(
+     /score (cp|mate) (-?\d+)/
+    );
+
+    if(match){
+     score=match[1]==='mate'
+      ?(Number(match[2])>0?10000:-10000)
+      :Number(match[2]);
+    }
+
+    if(line.startsWith('bestmove')&&sfPending){
+     sfPending(line);
+     sfPending=null;
+    }
    };
 
    sfWorker.postMessage('ucinewgame');
