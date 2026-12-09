@@ -417,12 +417,12 @@ Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
  if(loss<=10){const sec=rk.length>1?cl(rk[1].s):top,wp=s=>50+50*(2/(1+Math.exp(-.00368208*s))-1);
   return(top-sec>=300&&wp(top)-wp(sec)>=20&&top<600)?2:1}
  if(loss<=50)return 3;if(loss<=100)return 4;if(loss<=250)return 5;return 6};
-({Pos,Engine,isW,hash});
+({Pos,Engine,isW,hash,toFEN,stockfishAnalyze,uciToMove});
      </script>
      <script>
 const VER='v0.4.0';
 const SRC=document.getElementById('core').textContent;
-const {Pos,Engine,isW}=(0,eval)(SRC);
+const {Pos,Engine,isW,toFEN,stockfishAnalyze,uciToMove}=(0,eval)(SRC);
 const $=id=>document.getElementById(id);
 $('ver').textContent=VER;
 function fit(){const q=Math.max(30,Math.floor(Math.min(innerWidth-8,innerHeight-300,640)/8));document.documentElement.style.setProperty('--sq',q+'px')}
