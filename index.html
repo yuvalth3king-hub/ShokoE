@@ -128,6 +128,148 @@ class Pos{
  legal(){return this.gen(true)}
  pseudoAll(){return this.gen(false)}
 }
+      function toFEN(pos){
+ const board=pos.b.map(row=>{
+  let out='',empty=0;
+  for(const p of row){
+   if(p===' ')empty++;
+   else{
+    if(empty)out+=empty;
+    empty=0;
+    out+=p;
+   }
+  }
+  if(empty)out+=empty;
+  return out;
+ }).join('/');
+
+ const turn=pos.w?'w':'b';
+
+ const castling=
+  (pos.cs[0]?'K':'')+
+  (pos.cs[1]?'Q':'')+
+  (pos.cs[2]?'k':'')+
+  (pos.cs[3]?'q':'')||'-';
+
+ const ep=pos.ep
+  ?String.fromCharCode(97+pos.ep[1])+(8-pos.ep[0])
+  :'-';
+
+ return `${board} ${turn} ${castling} ${ep} 0 1`;
+}
+      let sfWorker=null;
+let sfReady=false;
+let sfQueue=[];
+let sfPending=null;
+
+function initStockfish(){
+ return new Promise((resolve,reject)=>{
+  if(sfReady)return resolve();
+
+  sfWorker=new Worker(
+   './engine/stockfish-19-lite-single.js'
+  );
+
+  const timeout=setTimeout(()=>{
+   reject(new Error('Stockfish loading timeout'));
+  },15000);
+
+  sfWorker.onmessage=e=>{
+   const line=String(e.data);
+
+   if(line==='uciok'){
+    sfWorker.postMessage('isready');
+   }
+
+   if(line==='readyok'){
+    clearTimeout(timeout);
+    sfReady=true;
+    resolve();
+   }
+
+   if(line.startsWith('bestmove')){
+    if(sfPending){
+     sfPending(line);
+     sfPending=null;
+    }
+   }
+  };
+
+  sfWorker.onerror=()=>{
+   clearTimeout(timeout);
+   reject(new Error('Stockfish failed to load'));
+  };
+
+  sfWorker.postMessage('uci');
+ });
+}
+      function stockfishAnalyze(fen,depth=12){
+ return new Promise(async(resolve,reject)=>{
+  try{
+   await initStockfish();
+
+   if(sfPending){
+    reject(new Error('Stockfish is busy'));
+    return;
+   }
+
+   const timeout=setTimeout(()=>{
+    sfPending=null;
+    sfWorker.postMessage('stop');
+    reject(new Error('Analysis timeout'));
+   },30000);
+
+   sfPending=line=>{
+    clearTimeout(timeout);
+
+    const parts=line.trim().split(/\s+/);
+    const move=parts[1];
+
+    if(!move||move==='(none)'){
+     reject(new Error('No legal move'));
+     return;
+    }
+
+    resolve({
+     bestmove:move,
+     raw:line
+    });
+   };
+
+   sfWorker.postMessage('ucinewgame');
+   sfWorker.postMessage('position fen '+fen);
+   sfWorker.postMessage('go depth '+depth);
+
+  }catch(err){
+   reject(err);
+  }
+ });
+}
+      function uciToMove(uci,pos){
+ if(!uci||uci.length<4)return null;
+
+ const fc=uci.charCodeAt(0)-97;
+ const fr=8-Number(uci[1]);
+ const tc=uci.charCodeAt(2)-97;
+ const tr=8-Number(uci[3]);
+
+ const promotion=uci[4]||'';
+
+ const move={
+  fr,fc,tr,tc,
+  pr:promotion
+ };
+
+ const legal=pos.legal();
+
+ return legal.find(m=>
+  m.fr===move.fr&&
+  m.fc===move.fc&&
+  m.tr===move.tr&&
+  m.tc===move.tc&&
+  (m.pr||'').toLowerCase()===promotion
+ )||null;
+}
 
 const MATE=1e5,INF=1e6,V={p:100,n:320,b:330,r:500,q:900,k:0},val=p=>V[p.toLowerCase()]||0;
 const same=(a,b)=>a&&b&&a.fr===b.fr&&a.fc===b.fc&&a.tr===b.tr&&a.tc===b.tc&&a.pr===b.pr;
