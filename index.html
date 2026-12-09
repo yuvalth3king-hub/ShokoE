@@ -174,7 +174,7 @@ function initStockfish(){
 
   try{
    sfWorker=new Worker(
-    './engine/stockfish-19-lite-single.js'
+    './stockfish-19-lite-single.js'
    );
 
    sfWorker.onmessage=e=>{
@@ -542,15 +542,15 @@ function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+M
 function stopWorker(){if(wk){wk.terminate();wk=null}}
 function think(pos,full){
  if(activeEngine==='stockfish'){
-  return stockfishAnalyze(toFEN(pos),12).then(r=>{
-   const move=uciToMove(r.bestmove,pos);
-   if(!move)throw new Error('Invalid Stockfish move');
-   return {
-    move,
-    score:r.score,
-    bestmove:r.bestmove
-   };
-  });
+ return stockfishAnalyze(toFEN(pos),12).then(r=>{
+  const move=uciToMove(r.bestmove,pos);
+  if(!move)throw new Error('Invalid Stockfish move');
+  return {
+   move,
+   score:r.score,
+   brilliant:false
+  };
+ });
  }
 
  return new Promise(res=>{
