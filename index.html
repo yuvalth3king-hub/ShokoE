@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -29,7 +29,7 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
 .top .card{flex:1;width:auto}
 #bGear{flex:none;width:46px;font-size:20px}
 #info{color:var(--ac);font-size:13px;visibility:hidden}
- .row{display:flex;gap:6px;width:100%}
+.row{display:flex;gap:6px;width:100%}
 #ev{position:relative;width:100%;height:16px;background:#1b1b1b;border-radius:4px;overflow:hidden}
 #evf{position:absolute;left:0;top:0;bottom:0;width:50%;background:#eee;transition:width .3s}
 #evt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 10px system-ui;color:#fff;mix-blend-mode:difference}
@@ -42,7 +42,7 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
 #ghost{position:fixed;pointer-events:none;z-index:20;transform:translate(-50%,-50%);font-size:calc(var(--sq)*.74*1.35);line-height:1}
  .arw{position:absolute;left:0;top:0;width:var(--bs);height:var(--bs);pointer-events:none;z-index:3}
 .co{position:absolute;font:700 calc(var(--sq)*.2)/1 system-ui;pointer-events:none}
- .pc{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#262421e6;color:#fff;font:700 calc(var(--sq)*.22)/1 system-ui;padding:2px 5px;border-radius:99px;z-index:2}
+.pc{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#262421e6;color:#fff;font:700 calc(var(--sq)*.22)/1 system-ui;padding:2px 5px;border-radius:99px;z-index:2}
 .lbx{position:absolute;width:calc(var(--sq)*.5);height:calc(var(--sq)*.5);border-radius:50%;border:2px solid #fff;color:#fff;font:800 calc(var(--sq)*.27)/1 system-ui;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;box-shadow:0 2px 6px #0008;text-shadow:0 1px 2px #0006}
  .bd{position:absolute;top:3%;right:3%;width:38%;height:38%;border-radius:50%;background:#1BACA6;border:2px solid #fff;color:#fff;font:700 calc(var(--bs)/8*.24)/1 system-ui;display:flex;align-items:center;justify-content:center}
 .foot{margin-top:auto;padding:8px 14px;background:var(--panel);border:1px solid #ffffff0a;border-radius:7px;color:var(--mu);font-size:12px}
@@ -50,7 +50,7 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
 #dlg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 #dlg div{background:var(--panel);border:1px solid #ffffff12;border-radius:9px;width:min(86vw,320px);max-height:80vh;overflow:auto;padding:9px;box-shadow:0 12px 40px #0008}
 #dlg h3{margin:8px 10px;font-size:15px}
-#dlg button{display:block;width:100%;text-align:left;padding:13px 12px;border:0;background:none;color:var(--tx);font:inherit;border-radius:6px}
+ #dlg button{display:block;width:100%;text-align:left;padding:13px 12px;border:0;background:none;color:var(--tx);font:inherit;border-radius:6px}
 #dlg button:active{background:var(--btn)}
 @media(max-width:360px){.menu h1{font-size:32px}.menu{width:min(100%,320px)}}
 </style>
@@ -78,9 +78,10 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
  <div class="foot"><span id="ver"></span>  |  Get at: <a href="https://discord.gg/S888Dt3B7M" target="_blank" rel="noopener">discord.gg/S888Dt3B7M</a></div>
 </div>
 <div id="dlg"><div></div></div>
-      <script type="text/plain" id="core">
+     <script type="text/plain" id="core">
 const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],KG=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]],DG=[[-1,-1],[-1,1],[1,-1],[1,1]],ST=[[-1,0],[1,0],[0,-1],[0,1]];
 const isW=p=>p>='A'&&p<='Z',inB=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+
 class Pos{
  constructor(){this.b=["rnbqkbnr","pppppppp","        ","        ","        ","        ","PPPPPPPP","RNBQKBNR"].map(s=>s.split(''));this.w=true;this.cs=[1,1,1,1];this.ep=null}
  static from(d){const p=new Pos();p.b=d.b.map(r=>r.slice());p.w=d.w;p.cs=d.cs.slice();p.ep=d.ep;return p}
@@ -89,8 +90,8 @@ class Pos{
   if(l==='p'&&m.fc!==m.tc&&b[m.tr][m.tc]===' ')b[m.fr][m.tc]=' ';
   if(l==='k'&&Math.abs(m.tc-m.fc)===2){if(m.tc>m.fc){b[m.tr][5]=b[m.tr][7];b[m.tr][7]=' '}else{b[m.tr][3]=b[m.tr][0];b[m.tr][0]=' '}}
   b[m.tr][m.tc]=p;b[m.fr][m.fc]=' '}
- make(m){const p=this.b[m.fr][m.fc],l=p.toLowerCase(),w=isW(p);
-         const nep=(l==='p'&&Math.abs(m.tr-m.fr)===2)?[(m.fr+m.tr)/2,m.fc]:null;
+  make(m){const p=this.b[m.fr][m.fc],l=p.toLowerCase(),w=isW(p);
+  const nep=(l==='p'&&Math.abs(m.tr-m.fr)===2)?[(m.fr+m.tr)/2,m.fc]:null;
   if(p==='K')this.cs[0]=this.cs[1]=0;if(p==='k')this.cs[2]=this.cs[3]=0;
   for(const[r,c]of[[m.fr,m.fc],[m.tr,m.tc]]){if(r===7&&c===0)this.cs[1]=0;if(r===7&&c===7)this.cs[0]=0;if(r===0&&c===0)this.cs[3]=0;if(r===0&&c===7)this.cs[2]=0}
   Pos.ap(this.b,m);if(m.pr)this.b[m.tr][m.tc]=w?m.pr.toUpperCase():m.pr;this.ep=nep;this.w=!this.w}
@@ -105,122 +106,117 @@ class Pos{
  ps(r,c){const b=this.b,p=b[r][c],w=isW(p),o=[];
   const step=ds=>{for(const d of ds){const x=r+d[0],y=c+d[1];if(!inB(x,y))continue;const t=b[x][y];if(t===' '||isW(t)!==w)o.push([x,y])}};
   const slide=ds=>{for(const d of ds){let x=r+d[0],y=c+d[1];while(inB(x,y)){const t=b[x][y];if(t===' ')o.push([x,y]);else{if(isW(t)!==w)o.push([x,y]);break}x+=d[0];y+=d[1]}}};
-         if(legal){const cb=this.b.map(x=>x.slice());Pos.ap(cb,{fr:r,fc:c,tr,tc});if(Pos.chk(cb,w))return[]}
+  switch(p.toLowerCase()){
+   case'p':{const dr=w?-1:1,sr=w?6:1,nr=r+dr;
+    if(inB(nr,c)&&b[nr][c]===' '){o.push([nr,c]);if(r===sr&&b[r+2*dr][c]===' ')o.push([r+2*dr,c])}
+    for(const dc of[-1,1]){const nc=c+dc;if(!inB(nr,nc))continue;const t=b[nr][nc];
+     if(t!==' '&&isW(t)!==w)o.push([nr,nc]);else if(t===' '&&this.ep&&nr===this.ep[0]&&nc===this.ep[1])o.push([nr,nc])}break}
+   case'n':step(KN);break;
+   case'k':step(KG);this.castle(r,c,w,o);break;
+   case'b':slide(DG);break;case'r':slide(ST);break;case'q':slide(DG);slide(ST);break}
+  return o}
+ castle(r,c,w,o){const row=w?7:0,b=this.b;if(r!==row||c!==4||Pos.att(b,row,4,!w))return;
+  const rk=w?'R':'r',i=w?0:2;
+  if(this.cs[i]&&b[row][5]===' '&&b[row][6]===' '&&b[row][7]===rk&&!Pos.att(b,row,5,!w)&&!Pos.att(b,row,6,!w))o.push([row,6]);
+  if(this.cs[i+1]&&b[row][1]===' '&&b[row][2]===' '&&b[row][3]===' '&&b[row][0]===rk&&!Pos.att(b,row,3,!w)&&!Pos.att(b,row,2,!w))o.push([row,2])}
+ mk(r,c,t,legal){const p=this.b[r][c],w=isW(p),pawn=p.toLowerCase()==='p',[tr,tc]=t;
+  if(legal){const cb=this.b.map(x=>x.slice());Pos.ap(cb,{fr:r,fc:c,tr,tc});if(Pos.chk(cb,w))return[]}
   if(pawn&&(tr===0||tr===7))return[...'qrbn'].map(pr=>({fr:r,fc:c,tr,tc,pr}));
   return[{fr:r,fc:c,tr,tc,pr:''}]}
- lf(r,c){return this.ps(r,c).flatMap(t=>this.mk(r,c,t,true))}
+  lf(r,c){return this.ps(r,c).flatMap(t=>this.mk(r,c,t,true))}
  gen(legal){const o=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=this.b[r][c];if(p!==' '&&isW(p)===this.w)for(const t of this.ps(r,c))o.push(...this.mk(r,c,t,legal))}return o}
  legal(){return this.gen(true)}
  pseudoAll(){return this.gen(false)}
 }
-function toFEN(pos){
- const board=pos.b.map(row=>{
-  let out='',empty=0;
-  for(const p of row){
-   if(p===' ')empty++;
-   else{
-    if(empty)out+=empty;
-    empty=0;
-    out+=p;
-   }
-  }
-  if(empty)out+=empty;
-  return out;
- }).join('/');
- const turn=pos.w?'w':'b';
- const castling=
-  (pos.cs[0]?'K':'')+
-  (pos.cs[1]?'Q':'')+
-  (pos.cs[2]?'k':'')+
-  (pos.cs[3]?'q':'')||'-';
- const ep=pos.ep
-  ?String.fromCharCode(97+pos.ep[1])+(8-pos.ep[0])
-  :'-';
- return `${board} ${turn} ${castling} ${ep} 0 1`;
+
+const MATE=1e5,INF=1e6,V={p:100,n:320,b:330,r:500,q:900,k:0},val=p=>V[p.toLowerCase()]||0;
+const same=(a,b)=>a&&b&&a.fr===b.fr&&a.fc===b.fc&&a.tr===b.tr&&a.tc===b.tc&&a.pr===b.pr;
+const ZR=(()=>{let x=123456789;const r=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return x>>>0};const z=[];for(let i=0;i<800;i++)z.push([r(),r()]);return z})();
+const PI='PNBRQKpnbrqk',TT=new Map();
+function hash(pos){let a=0,b=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=pos.b[r][c];if(p!==' '){const z=ZR[(r*8+c)*12+PI.indexOf(p)];a^=z[0];b^=z[1]}}
+ if(!pos.w){a^=ZR[768][0];b^=ZR[768][1]}
+ for(let i=0;i<4;i++)if(pos.cs[i]){a^=ZR[769+i][0];b^=ZR[769+i][1]}
+ if(pos.ep){a^=ZR[774+pos.ep[1]][0];b^=ZR[774+pos.ep[1]][1]}
+ return(a>>>0)*2097152+((b>>>0)&0x1FFFFF)}
+ class Srch{
+ constructor(){this.n=0;this.stop=false;this.kil=[];this.hist=Array.from({length:2},()=>Array.from({length:64},()=>Array(64).fill(0)))}
+ run(pos,elo,bril){
+  const dm=elo<=1700?3:elo<=1900?4:elo<=2100?5:elo<=2300?6:elo<=2500?8:12,tm=elo<=1700?400:elo<=1900?800:elo<=2100?1500:elo<=2300?2500:elo<=2500?4000:6000;
+  const moves=pos.legal(),res={move:null,score:0,brilliant:false};if(!moves.length)return res;
+  if(TT.size>400000)TT.clear();this.dl=Date.now()+tm;let best=moves[0],bs=0,done=0;
+  for(let d=1;d<=dm;d++){if(Date.now()>this.dl)break;this.order(pos,moves,best,0);let ib=null,al=-INF;
+   for(const m of moves){const c=pos.copy();c.make(m);const s=-this.nega(c,d-1,-INF,-al,1);if(this.stop)break;if(!ib||s>al){al=s;ib=m}}
+   if(this.stop||!ib)break;best=ib;bs=al;done=d;if(Math.abs(bs)>MATE-100)break}
+  const m0=this.mat(pos);
+  if(bril>0&&done>=4&&Math.abs(bs)<MATE-100){const mg=bril===1?30:80;this.dl=Date.now()+1500;this.stop=false;let pk=null,ps=-INF;
+   for(const m of moves){if(same(m,best)||!this.sac(pos,m))continue;const c=pos.copy();c.make(m);
+    const s=-this.nega(c,done-1,-INF,-(bs-mg-1),1);if(this.stop)break;
+    if(s>=bs-mg&&s>ps&&(s>MATE-100||s>=m0+250)){pk=m;ps=s}}
+   if(pk){best=pk;bs=ps}}
+  res.move=best;res.score=pos.w?bs:-bs;
+  res.brilliant=bril>0&&done>=4&&m0<300&&(bs>MATE-100||bs>=m0+250)&&this.sac(pos,best);return res}
+ tick(){if((++this.n&1023)===0&&Date.now()>this.dl)this.stop=true;return this.stop}
+ hp(pos,w){for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=pos.b[r][c];if(p!==' '&&isW(p)===w&&'nbrq'.includes(p.toLowerCase()))return true}return false}
+ nega(pos,d,al,be,ply,nn){if(this.tick())return 0;const w=pos.w,ic=Pos.chk(pos.b,w);if(ic&&ply<30)d++;
+  if(d<=0)return this.qs(pos,al,be,ply);
+  const h=hash(pos),e=TT.get(h);let hm=null;
+  if(e){hm=e.m;if(e.d>=d&&ply>1){if(e.f===0)return e.s;if(e.f===1&&e.s>=be)return e.s;if(e.f===2&&e.s<=al)return e.s}}
+  if(!nn&&!ic&&d>=3&&ply>1&&be<MATE-100&&this.hp(pos,w)){const c=pos.copy();c.w=!c.w;c.ep=null;const s=-this.nega(c,d-3,-be,-be+1,ply+1,true);if(this.stop)return 0;if(s>=be)return be}
+  const ms=pos.pseudoAll();this.order(pos,ms,hm,ply);let legal=0,bm=null;const a0=al;
+  for(const m of ms){const c=pos.copy();c.make(m);if(Pos.chk(c.b,w))continue;legal++;
+   const q=!this.cap(pos,m)&&!m.pr;let s;
+   if(legal>4&&d>=3&&q&&!ic){s=-this.nega(c,d-2,-al-1,-al,ply+1);if(!this.stop&&s>al)s=-this.nega(c,d-1,-be,-al,ply+1)}
+   else s=-this.nega(c,d-1,-be,-al,ply+1);
+   if(this.stop)return 0;
+   if(s>=be){if(ply<100&&q&&!same(m,(this.kil[ply]||[])[0]))this.kil[ply]=[m,(this.kil[ply]||[])[0]];
+    if(q)this.hist[w?1:0][m.fr*8+m.fc][m.tr*8+m.tc]=Math.min(20000,this.hist[w?1:0][m.fr*8+m.fc][m.tr*8+m.tc]+d*d);
+    if(Math.abs(s)<MATE-100)TT.set(h,{d,s,f:1,m});return be}
+   if(s>al){al=s;bm=m}}
+  if(!legal)return ic?-MATE+ply:0;
+  if(Math.abs(al)<MATE-100)TT.set(h,{d,s:al,f:al>a0?0:2,m:bm});
+  return al}
+  qs(pos,al,be,ply){
+  if(this.tick())return 0;
+  const w=pos.w,check=Pos.chk(pos.b,w);
+  let st=this.ev(pos);
+  if(!check){if(st>=be)return be;if(st>al)al=st;if(ply>40)return st}
+  else if(ply>80)return st;
+  const ms=pos.pseudoAll().filter(m=>check||this.cap(pos,m)||m.pr==='q');
+  this.order(pos,ms,null,100);
+  let legal=0;
+  for(const m of ms){const c=pos.copy();c.make(m);if(Pos.chk(c.b,w))continue;legal++;
+   const s=-this.qs(c,-be,-al,ply+1);if(this.stop)return 0;if(s>=be)return be;if(s>al)al=s}
+  if(check&&!legal)return -MATE+ply;
+  return al}
+ cap(pos,m){return pos.b[m.tr][m.tc]!==' '||(pos.b[m.fr][m.fc].toLowerCase()==='p'&&m.fc!==m.tc)}
+ order(pos,ms,pv,ply){const sc=new Map();for(const m of ms)sc.set(m,this.ms(pos,m,pv,ply));ms.sort((a,b)=>sc.get(b)-sc.get(a))}
+ ms(pos,m,pv,ply){if(pv&&same(m,pv))return 1e6;const mv=pos.b[m.fr][m.fc];let vi=pos.b[m.tr][m.tc];
+  if(vi===' '&&mv.toLowerCase()==='p'&&m.fc!==m.tc)vi='p';let s=0;
+  if(vi!==' ')s=1e4+10*val(vi)-val(mv);
+  else{const k=this.kil[ply];if(k){if(same(m,k[0]))s=9000;else if(same(m,k[1]))s=8000}
+   s+=this.hist[pos.w?1:0][m.fr*8+m.fc][m.tr*8+m.tc]}
+  if(m.pr)s+=val(m.pr);return s}
+ passed(b,r,c,w){const en=w?'p':'P',dr=w?-1:1;for(let x=r+dr;x>=0&&x<8;x+=dr)for(let y=c-1;y<=c+1;y++)if(y>=0&&y<8&&b[x][y]===en)return false;return true}
+ ev(pos){const b=pos.b;let sc=0,mat=0,wb=0,bb=0,wk=[0,0],bk=[0,0];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p===' ')continue;const w=isW(p),l=p.toLowerCase(),ce=Math.min(r,7-r)+Math.min(c,7-c);let v=val(p);
+   if(l!=='p'&&l!=='k')mat+=v;
+   if(l==='p'){const a=w?6-r:r-1;v+=a*8;if(c>=2&&c<=5)v+=a*3;if(this.passed(b,r,c,w))v+=15+a*10;for(let x=0;x<8;x++)if(x!==r&&b[x][c]===p)v-=6}
+   else if(l==='n')v+=ce*8;else if(l==='b'){v+=ce*5;w?wb++:bb++}
+   else if(l==='r'){if((w&&r===1)||(!w&&r===6))v+=20;let ow=0,en=0;for(let x=0;x<8;x++){const t=b[x][c];if(t===(w?'P':'p'))ow++;else if(t===(w?'p':'P'))en++}if(!ow)v+=en?12:22}
+   else if(l==='k'){w?wk=[r,c]:bk=[r,c]}
+   sc+=w?v:-v}
+  if(wb>=2)sc+=30;if(bb>=2)sc-=30;const eg=mat<2800;
+  const ks=(k,w)=>{if(eg)return(Math.min(k[0],7-k[0])+Math.min(k[1],7-k[1]))*10;let s=-(w?7-k[0]:k[0])*20;if(k[1]<=2||k[1]>=6)s+=25;return s};
+  sc+=ks(wk,true)-ks(bk,false);return pos.w?sc:-sc}
+ mat(pos){let s=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=pos.b[r][c];if(p!==' ')s+=isW(p)?val(p):-val(p)}return pos.w?s:-s}
+ sac(pos,m){if(m.pr)return false;const mv=pos.b[m.fr][m.fc],vi=pos.b[m.tr][m.tc],gain=vi===' '?0:val(vi),af=pos.copy();af.make(m);let worst=0;
+  for(const cp of af.pseudoAll()){if(cp.tr!==m.tr||cp.tc!==m.tc)continue;const c2=af.copy();c2.make(cp);let loss=val(mv);
+   if(c2.pseudoAll().some(x=>x.tr===m.tr&&x.tc===m.tc))loss-=val(pos.b[cp.fr][cp.fc]);if(loss>worst)worst=loss}
+  return worst-gain>=300}
 }
-let sfWorker=null;
-let sfReady=false;
-let sfPending=null;
-let sfInit=null;
-       function initStockfish(){
- if(sfReady)return Promise.resolve();
- if(sfInit)return sfInit;
- sfInit=new Promise((resolve,reject)=>{
-  const timeout=setTimeout(()=>{
-   sfInit=null;
-   reject(new Error('Stockfish loading timeout'));
-  },20000);
-  try{
-   sfWorker=new Worker(
-    './stockfish-19-lite-single.js'
-   );
-   sfWorker.onmessage=e=>{
-    const line=String(e.data);
-    if(line==='uciok'){
-     sfWorker.postMessage('isready');
-    }
-    if(line==='readyok'){
-     clearTimeout(timeout);
-     sfReady=true;
-     sfInit=null;
-     resolve();
-    }
-    if(line.startsWith('info ')){
-     if(sfPending){
-      const match=line.match(/score (cp|mate) (-?\d+)/);
-      if(match){
-       sfPending.score=match[1]==='mate'
-        ?(Number(match[2])>0?10000:-10000)
-        :Number(match[2]);
-      }
-     }
-    }
-    if(line.startsWith('bestmove')){
-     if(sfPending){
-      const p=sfPending;
-      sfPending=null;
-      clearTimeout(p.timeout);
-      p.resolve({
-       bestmove:line.split(/\s+/)[1],
-       score:p.score
-      });
-     }
-    }
-   };
-   sfWorker.onerror=()=>{
-    clearTimeout(timeout);
-    sfReady=false;
-    sfInit=null;
-    reject(new Error('Stockfish failed'));
-   };
-   sfWorker.postMessage('uci');
-  }catch(err){
-   clearTimeout(timeout);
-   sfInit=null;
-   reject(err);
-  }
- });
- return sfInit;
-}
-         ev(pos){const b=pos.b;let sc=0,mat=0,wb=0,bb=0,wk=[0,0],bk=[0,0];
-   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p===' ')continue;const w=isW(p),l=p.toLowerCase(),ce=Math.min(r,7-r)+Math.min(c,7-c);let v=val(p);
-    if(l!=='p'&&l!=='k')mat+=v;
-    if(l==='p'){const a=w?6-r:r-1;v+=a*8;if(c>=2&&c<=5)v+=a*3;if(this.passed(b,r,c,w))v+=15+a*10;for(let x=0;x<8;x++)if(x!==r&&b[x][c]===p)v-=6}
-    else if(l==='n')v+=ce*8;else if(l==='b'){v+=ce*5;w?wb++:bb++}
-    else if(l==='r'){if((w&&r===1)||(!w&&r===6))v+=20;let ow=0,en=0;for(let x=0;x<8;x++){const t=b[x][c];if(t===(w?'P':'p'))ow++;else if(t===(w?'p':'P'))en++}if(!ow)v+=en?12:22}
-    else if(l==='k'){w?wk=[r,c]:bk=[r,c]}
-    sc+=w?v:-v}
-   if(wb>=2)sc+=30;if(bb>=2)sc-=30;const eg=mat<2800;
-   const ks=(k,w)=>{if(eg)return(Math.min(k[0],7-k[0])+Math.min(k[1],7-k[1]))*10;let s=-(w?7-k[0]:k[0])*20;if(k[1]<=2||k[1]>=6)s+=25;return s};
-   sc+=ks(wk,true)-ks(bk,false);return pos.w?sc:-sc}
-  mat(pos){let s=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=pos.b[r][c];if(p!==' ')s+=isW(p)?val(p):-val(p)}return pos.w?s:-s}
-  sac(pos,m){if(m.pr)return false;const mv=pos.b[m.fr][m.fc],vi=pos.b[m.tr][m.tc],gain=vi===' '?0:val(vi),af=pos.copy();af.make(m);let worst=0;
-   for(const cp of af.pseudoAll()){if(cp.tr!==m.tr||cp.tc!==m.tc)continue;const c2=af.copy();c2.make(cp);let loss=val(mv);
-    if(c2.pseudoAll().some(x=>x.tr===m.tr&&x.tc===m.tc))loss-=val(pos.b[cp.fr][cp.fc]);if(loss>worst)worst=loss}
-   return worst-gain>=300}
- }
-       const Engine={elo:2100,bril:1,search(pos){return new Srch().run(pos,this.elo,this.bril)},
+const Engine={elo:2100,bril:1,search(pos){return new Srch().run(pos,this.elo,this.bril)},
  fmt(s){if(Math.abs(s)>MATE-100){return(s>0?'+':'-')+'M'+Math.floor((MATE-Math.abs(s)+1)/2)}return(s>=0?'+':'')+(s/100).toFixed(2)}};
+
 Srch.prototype.rank=function(pos,d,ms){this.dl=Date.now()+ms;this.stop=false;const o=[];o.partial=false;
  for(const m of pos.legal()){const c=pos.copy();c.make(m);const s=-this.nega(c,d,-INF,INF,1);if(this.stop){o.partial=true;break}o.push({m,s})}
  o.sort((a,b)=>b.s-a.s);return o};
@@ -254,16 +250,17 @@ Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
  if(loss<=10){const sec=rk.length>1?cl(rk[1].s):top,wp=s=>50+50*(2/(1+Math.exp(-.00368208*s))-1);
   return(top-sec>=300&&wp(top)-wp(sec)>=20&&top<600)?2:1}
  if(loss<=50)return 3;if(loss<=100)return 4;if(loss<=250)return 5;return 6};
-({Pos,Engine,isW,hash,toFEN,stockfishAnalyze,uciToMove});
-             </script>
-      <script>
-const VER='v0.5.0';
+({Pos,Engine,isW,hash});
+     </script>
+     <script>
+const VER='v0.4.0';
 const SRC=document.getElementById('core').textContent;
-const {Pos,Engine,isW,toFEN,stockfishAnalyze,uciToMove}=(0,eval)(SRC);
+const {Pos,Engine,isW}=(0,eval)(SRC);
 const $=id=>document.getElementById(id);
 $('ver').textContent=VER;
 function fit(){const q=Math.max(30,Math.floor(Math.min(innerWidth-8,innerHeight-300,640)/8));document.documentElement.style.setProperty('--sq',q+'px')}
 fit();addEventListener('resize',fit);
+
 /* ---------- opening book ---------- */
 const GAMBITS=["King’s Gambit|w|e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 h2h4 g5g4 f3e5","Evans Gambit|w|e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4","Danish Gambit|w|e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2","Queen’s Gambit|w|d2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 c7c5","Smith-Morra Gambit|w|e2e4 c7c5 d2d4 c5d4 c2c3 d4c3 b1c3","Scotch Gambit|w|e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 c2c3","Blackmar-Diemer Gambit|w|d2d4 d7d5 e2e4 d5e4 b1c3 g8f6 f2f3 e4f3 g1f3","Staunton Gambit|w|d2d4 f7f5 e2e4 f5e4 b1c3 g8f6 c1g5","Halloween Gambit|w|e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f3e5 c6e5 d2d4 e5g6 e4e5","Wing Gambit|w|e2e4 c7c5 b2b4 c5b4 a2a3 d7d5 e4d5 d8d5 g1f3","Budapest Gambit|b|d2d4 g8f6 c2c4 e7e5 d4e5 f6g4 c1f4 b8c6 g1f3 f8b4","Albin Counter-Gambit|b|d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 g1f3 b8c6 g2g3 c8e6","Benko Gambit|b|d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6 c8a6 b1c3 d7d6","Latvian Gambit|b|e2e4 e7e5 g1f3 f7f5 f3e5 d8f6 d2d4 d7d6 e5c4 f5e4","Elephant Gambit|b|e2e4 e7e5 g1f3 d7d5 e4d5 e5e4 d1e2 g8f6","Englund Gambit|b|d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 d2c3 f8b4"];
 const TRAPS=["Fried Liver Attack|w|e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 f6d5 g5f7 e8f7 d1f3 f7e6 b1c3","Legal Trap|w|e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5","Scholar’s Mate|w|e2e4 e7e5 f1c4 b8c6 d1h5 g8f6 h5f7","Petrov Trap|w|e2e4 e7e5 g1f3 g8f6 f3e5 f6e4 d1e2 e4f6 e5c6","Smyslov Trap|w|e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 d1e2 g8f6 e4d6","Fool’s Mate|b|f2f3 e7e5 g2g4 d8h4","Blackburne Shilling Trap|b|e2e4 e7e5 g1f3 b8c6 f1c4 c6d4 f3e5 d8g5 e5f7 g5g2 h1f1 g2e4 c4e2 d4f3","Elephant Trap|b|d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 b8d7 c4d5 e6d5 c3d5 f6d5 g5d8 f8b4 d1d2 b4d2 e1d2 e8d8","Lasker Trap|b|d2d4 d7d5 c2c4 e7e5 d4e5 d5d4 e2e3 f8b4 c1d2 d4e3 d2b4 e3f2 e1e2 f2g1n","Noah’s Ark Trap|b|e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 d7d6 d2d4 b7b5 a4b3 c6d4 f3d4 e5d4 d1d4 c7c5 d4d5 c8e6 d5c6 e6d7 c6d5 c5c4"];
@@ -272,30 +269,14 @@ function bookFind(played,w){const hits=[];
   for(let i=0;i<played.length;i++)if(mv[i]!==played[i])return;hits.push({mv:mv[played.length],name:p[0],kind:k})});
  if(S.gam)add(GAMBITS,'Gambit');if(S.trp)add(TRAPS,'Trap');
  return hits.length?hits[Math.floor(Math.random()*hits.length)]:null}
-       function playUci(pos,uci){
- const m=uciToMove(pos,uci);
- if(!m)return false;
- pos.make(m);
- return true;
-}
-function lineFromBook(pos,played,w){
- const hit=bookFind(played,w);
- if(!hit)return null;
- return hit;
-}
-function bookMove(pos,played){
- const hit=bookFind(played,pos.w);
- if(!hit)return null;
- const m=uciToMove(pos,hit.mv);
- return m?{move:m,name:hit.name,kind:hit.kind}:null;
-}
-       /* ---------- state ---------- */
+
+ /* ---------- state ---------- */
 const LI=[0xEEEED2,0xE9D8B8,0xD9DEE3],DA=[0x769656,0xA77F5C,0x7B8CA3],TN=['Green','Walnut','Slate'],LEVELS=[1700,1900,2100,2300,2500,2800],BN=['No','Sometimes','Yes'];
 const PN={q:'Queen',r:'Rook',b:'Bishop',n:'Knight'};
 const SYM={k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};
 const S={vs:true,uw:true,pos:null,hist:[],played:[],keys:[],hm:0,rec:false,last:null,over:false,busy:false,gid:0,sel:null,tg:[],hint:null,pend:null,pct:0,badge:null,th:0,gam:false,trp:false,lab:false,lbl:null,noClick:0};
 let wk=null,JOB=0;
-let activeEngine='shoko';
+
 const bl=(a,o,t)=>{const m=s=>Math.floor(((a>>s)&255)*(1-t)+((o>>s)&255)*t);return'#'+((m(16)<<16)|(m(8)<<8)|m(0)).toString(16).padStart(6,'0')};
 const uci=m=>String.fromCharCode(97+m.fc)+(8-m.fr)+String.fromCharCode(97+m.tc)+(8-m.tr)+(m.pr||'');
 const nice=m=>String.fromCharCode(97+m.fc)+(8-m.fr)+'-'+String.fromCharCode(97+m.tc)+(8-m.tr)+(m.pr?'='+m.pr.toUpperCase():'');
@@ -305,35 +286,17 @@ function pick(title,items,cb){const d=$('dlg'),box=d.firstElementChild;box.inner
  items.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{d.style.display='none';cb(i)};box.appendChild(b)});
  d.style.display='flex'}
 $('dlg').onclick=e=>{if(e.target.id==='dlg')e.target.style.display='none'};
+
 /* ---------- saved settings and history (this phone only) ---------- */
 const CK='shoko_cfg',HK='shoko_hist';
 function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
-function loadCfg(){
- const c=ld(CK,{})||{};
- if(LEVELS.includes(c.elo))Engine.elo=c.elo;
- if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
+function loadCfg(){const c=ld(CK,{});if(LEVELS.includes(c.elo))Engine.elo=c.elo;if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
  if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
- S.th=Math.max(0,Math.min(2,c.th|0));
- S.gam=!!c.gam;
- S.trp=!!c.trp;
- S.lab=!!c.lab;
- activeEngine=c.engine==='stockfish'?'stockfish':'shoko';
-}
-function saveCfg(){
- sv(CK,{
-  elo:Engine.elo,
-  bril:Engine.bril,
-  acc:Engine.acc,
-  th:S.th,
-  gam:S.gam,
-  trp:S.trp,
-  lab:S.lab,
-  engine:activeEngine
- });
-}
+ S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab}
+function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab})}
 loadCfg();
-       function record(e){if(S.rec)return;S.rec=true;let r='D';
+function record(e){if(S.rec)return;S.rec=true;let r='D';
  if(e.startsWith('Checkmate'))r=((!S.pos.w)===S.uw)?'W':'L';
  const h=ld(HK,[]);h.unshift({vs:S.vs,r:r,w:S.uw,elo:Engine.elo,pl:S.played.length,t:Date.now()});sv(HK,h.slice(0,60))}
 function unrecord(){const h=ld(HK,[]);h.shift();sv(HK,h)}
@@ -345,81 +308,33 @@ function showHist(){const h=ld(HK,[]),it=[];
   if(!n)it.push('No games yet')};
  sec('Play vs Engine',true);sec('Find Best Move',false);it.push('Clear history');
  pick('History',it,i=>{if(i===it.length-1)pick('Clear all history?',['Clear','Cancel'],j=>{if(j===0)sv(HK,[])})})}
+
 function settings(){
- pick('Settings',[
-  'Engine Level: '+Engine.elo,
-  'Theme: '+TN[S.th],
-  'Brilliant moves: '+BN[Engine.bril],
-  'Move labels: '+(S.lab?'On':'Off'),
-  'Accuracy: '+Engine.acc+'%',
-  'Gambit: '+(S.gam?'On':'Off'),
-  'Trap: '+(S.trp?'On':'Off'),
-  'Engine: '+(activeEngine==='shoko'?'ShokoEngine':'Stockfish'),
-  'Close'
- ],i=>{
-  if(i===8)return;
-  if(i===7){
-   pick('Select Engine',['ShokoEngine','Stockfish'],j=>{
-    activeEngine=j===0?'shoko':'stockfish';
-    saveCfg();
-    settings();
-   });
-   return;
-  }
+ pick('Settings',['Engine Level: '+Engine.elo,'Theme: '+TN[S.th],'Brilliant moves: '+BN[Engine.bril],'Move labels: '+(S.lab?'On':'Off'),'Accuracy: '+Engine.acc+'%','Gambit: '+(S.gam?'On':'Off'),'Trap: '+(S.trp?'On':'Off'),'Close'],i=>{
+  if(i===7)return;
   if(i===0){pick('Engine Level (Elo)',LEVELS.map(String),j=>{Engine.elo=LEVELS[j];saveCfg();settings()});return}
   if(i===1){S.th=(S.th+1)%TN.length;if(S.pos)render()}
   else if(i===2)Engine.bril=(Engine.bril+1)%3;
   else if(i===3){S.lab=!S.lab;if(S.pos)render()}
   else if(i===4)Engine.acc=Engine.acc<=70?100:Engine.acc-5;
   else if(i===5){S.gam=!S.gam;if(!S.gam&&!S.trp)info('')}
-  else if(i===6){S.trp=!S.trp;if(!S.gam&&!S.trp)info('')}
-  saveCfg();
-  settings();
- });
-}
+  else{S.trp=!S.trp;if(!S.gam&&!S.trp)info('')}
+  saveCfg();settings()})}
+
 /* ---------- evaluation bar ---------- */
 function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+Math.exp(-s/400))-1),e=$('evf');
  e.style.width=f+'%';
  if(S.uw){e.style.left='0';e.style.right='auto'}else{e.style.left='auto';e.style.right='0'}
  $('evt').textContent=Engine.fmt(s)}
-       /* ---------- engine in a worker (falls back to main thread) ---------- */
+ /* ---------- engine in a worker (falls back to main thread) ---------- */
 function stopWorker(){if(wk){wk.terminate();wk=null}}
-function think(pos,full){
- if(activeEngine==='stockfish'){
-  return stockfishAnalyze(toFEN(pos),12).then(r=>{
-   const move=uciToMove(r.bestmove,pos);
-   if(!move)throw new Error('Invalid Stockfish move');
-   return {
-    move,
-    score:r.score,
-    brilliant:false
-   };
-  });
- }
- return new Promise(res=>{
-  const id=++JOB;
-  const job={
-   id,full,
-   pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},
-   elo:Engine.elo,bril:Engine.bril,acc:Engine.acc
-  };
+function think(pos,full){return new Promise(res=>{
+ const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril,acc:Engine.acc};
+ const sync=()=>setTimeout(()=>{const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());Engine.degrade(pos.copy(),r,full);res(r)},40);
+ try{if(!wk){const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
+   wk=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))}
+  wk.onmessage=e=>{if(e.data.id===id)res(e.data)};wk.onerror=()=>{wk=null;sync()};wk.postMessage(job)}catch(_){sync()}})}
 
-  const sync=()=>setTimeout(()=>{
-   const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());
-   Engine.degrade(pos.copy(),r,full);
-   res(r);
-  },40);
-  try{
-   if(!wk){
-    const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
-    wk=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
-   }
-   wk.onmessage=e=>{if(e.data.id===id)res(e.data)};
-   wk.onerror=()=>{wk=null;sync()};
-   wk.postMessage(job);
-  }catch(_){sync()}
- });
-}
 let lw=null,LID=0;
 function labelMove(pos,mv){return new Promise(res=>{
  const id=++LID,job={id:id,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},mv:mv};
@@ -431,7 +346,7 @@ async function tagMove(before,m){const id=S.gid,n=S.played.length;
  const t=await labelMove(before,m);
  if(id!==S.gid||S.played.length<n||!S.lab)return;
  S.lbl={r:m.tr,c:m.tc,t:t,n:n,g:id};render()}
-       /* ---------- game flow ---------- */
+      /* ---------- game flow ---------- */
 function clr(){S.sel=null;S.tg=[]}
 function clrHint(){S.hint=null;S.pend=null;S.badge=null;S.pct=0}
 function reset(){stopWorker();S.gid++;S.pos=new Pos();S.hist=[];S.played=[];S.keys=[hash(S.pos)];S.hm=0;S.rec=false;S.last=null;S.over=false;S.busy=false;
@@ -463,7 +378,7 @@ function bookMove(){if(!S.gam&&!S.trp){info('');return null}
  const h=bookFind(S.played,S.pos.w);
  if(h){const m=S.pos.legal().find(x=>uci(x)===h.mv);if(m){info(h.kind+': '+h.name);return m}}
  info('Out of book');return null}
-       async function engMove(){S.busy=true;status('Engine thinking…');const id=S.gid,bk=bookMove();
+async function engMove(){S.busy=true;status('Engine thinking…');const id=S.gid,bk=bookMove();
  if(bk){setTimeout(()=>{if(id!==S.gid)return;S.busy=false;play(bk)},600);return}
  const r=await think(S.pos,false);if(id!==S.gid)return;S.busy=false;
  if(r.move){pushEval(r.score);play(r.move);if(r.brilliant){S.badge=[r.move.tr,r.move.tc];render()}}}
@@ -475,7 +390,8 @@ async function suggest(){const bk=bookMove();
  let t='Best: '+nice(r.move)+'   Eval: '+Engine.fmt(r.score);
  if(r.reply)t+='\nLikely reply: '+nice(r.reply)+' ('+r.rconf+'%)';
  status(t)}
-/* ---------- board ---------- */
+
+ /* ---------- board ---------- */
 function arrow(){const H=S.hint;if(!H)return'';
  const f=v=>S.uw?v:7-v,x1=f(H.fc)+.5,y1=f(H.fr)+.5,x2=f(H.tc)+.5,y2=f(H.tr)+.5,
  a=Math.atan2(y2-y1,x2-x1),cs=Math.cos(a),sn=Math.sin(a),hd=.3,
@@ -483,6 +399,7 @@ function arrow(){const H=S.hint;if(!H)return'';
  px=tx-Math.cos(a-.5)*hd,py=ty-Math.sin(a-.5)*hd,
  qx=tx-Math.cos(a+.5)*hd,qy=ty-Math.sin(a+.5)*hd,col='rgba(30,110,230,.9)';
  return'<svg class="arw" viewBox="0 0 8 8"><line x1="'+x1+'" y1="'+y1+'" x2="'+bx+'" y2="'+by+'" stroke="'+col+'" stroke-width=".18" stroke-linecap="round"/><polygon points="'+tx+','+ty+' '+px+','+py+' '+qx+','+qy+'" fill="'+col+'"/></svg>'}
+
 const LS=['','★','!','✓','?!','?','??','F'],LC=['','#81B64C','#5C8BB0','#96AF8B','#F7C631','#FFA459','#CA3431','#8B8987'];
 function render(){const b=S.pos.b,H=S.hint,L=S.last,LB=(S.lab&&S.lbl&&S.lbl.g===S.gid)?S.lbl:null,dl=LB?S.played.length-LB.n:-1,showL=!!LB&&dl>=0&&dl<=(S.vs?1:0);let h='';
  for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){
@@ -501,12 +418,12 @@ function render(){const b=S.pos.b,H=S.hint,L=S.last,LB=(S.lab&&S.lbl&&S.lbl.g===
    +(dr===7?'<span class="co" style="bottom:1px;right:3px;color:'+cc+'">'+String.fromCharCode(97+c)+'</span>':'')
    +(H&&S.pct>0&&r===H.tr&&c===H.tc?'<span class="pc">'+S.pct+'%</span>':'')
    +(isB?'<b class="bd">!!</b>':'')+'</div>'}
-                   let lb='';
- if(showL)lb='<span class="ml" style="color:'+LC[LB.t]+'">'+LS[LB.t]+'</span>';
- $('board').innerHTML=h+arrow()+lb;
- $('bDone').disabled=!S.pend||S.busy||S.over;
- $('bDone').style.opacity=S.pend&&!S.busy&&!S.over?'1':'.45';
-}
+ let lb='';
+ if(showL&&!(S.badge&&S.badge[0]===LB.r&&S.badge[1]===LB.c)){
+  const dr=S.uw?LB.r:7-LB.r,dc=S.uw?LB.c:7-LB.c;
+  lb='<b class="lbx" style="left:calc(var(--sq)*'+(dc+1)+' - var(--sq)*.34);top:calc(var(--sq)*'+dr+' - var(--sq)*.14);background:'+LC[LB.t]+'">'+LS[LB.t]+'</b>'}
+ $('board').innerHTML=h+arrow()+lb}
+
 $('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||S.over||S.busy||(S.noClick&&Date.now()<S.noClick))return;
  const r=+q.dataset.r,c=+q.dataset.c,p=S.pos;if(S.vs&&p.w!==S.uw)return;
  if(S.sel){const o=S.tg.filter(m=>m.tr===r&&m.tc===c);
@@ -514,9 +431,11 @@ $('board').onclick=e=>{const q=e.target.closest('.sq');if(!q||S.over||S.busy||(S
  const t=p.b[r][c];
  if(t!==' '&&isW(t)===p.w){if(S.sel&&S.sel[0]===r&&S.sel[1]===c)clr();else{S.sel=[r,c];S.tg=p.lf(r,c)}}else clr();
  render()};
+
 function start(vs){S.vs=vs;S.uw=true;$('bSide').textContent='Side: WHITE';$('bDone').style.display=vs?'none':'';
  $('menu').style.display='none';$('game').style.display='flex';reset()}
 function menu(){stopWorker();S.gid++;$('game').style.display='none';$('menu').style.display='flex'}
+
 $('mPlay').onclick=()=>start(true);
 $('mAn').onclick=()=>start(false);
 $('mHist').onclick=showHist;
@@ -526,6 +445,7 @@ $('bNew').onclick=reset;
 $('bDone').onclick=()=>{if(!S.over&&!S.busy&&S.pend)play(S.pend)};
 $('bMore').onclick=()=>pick('More',['Undo move','Settings','Back to menu'],i=>{
  if(i===0)undo();else if(i===1)settings();else menu()});
+
 /* ---------- drag pieces ---------- */
 (function(){
  const bd=$('board');let D=null,ghost=null;
