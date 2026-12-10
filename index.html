@@ -36,8 +36,13 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
 #board{position:relative;display:grid;grid-template-columns:repeat(8,var(--sq));grid-template-rows:repeat(8,var(--sq));width:var(--bs);height:var(--bs);flex:none;direction:ltr;border:2px solid #302E2B;box-shadow:0 8px 28px #0005}
 .sq{width:var(--sq);height:var(--sq);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--sq)*.74);line-height:1;user-select:none;cursor:pointer}
 .sq i{font-style:normal}
-.w{color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
-.b{color:#1a1a1a;text-shadow:0 0 4px #fff,0 0 2px #fff}
+ .sq i,#ghost{position:relative;z-index:1}
+#ghost{position:fixed;z-index:20}
+.sq i::before,#ghost::before{content:attr(data-p);position:absolute;left:0;top:0;z-index:-1;pointer-events:none}
+.w{color:#fff}
+.w::before{color:#1a1a1a;-webkit-text-stroke:calc(var(--sq)*.07) #1a1a1a;filter:drop-shadow(0 calc(var(--sq)*.03) calc(var(--sq)*.05) #0009)}
+.b{color:#262626}
+.b::before{color:#e8e8e8;-webkit-text-stroke:calc(var(--sq)*.045) #e8e8e8;filter:drop-shadow(0 calc(var(--sq)*.03) calc(var(--sq)*.05) #0009)}
 #board{touch-action:none}
 #ghost{position:fixed;pointer-events:none;z-index:20;transform:translate(-50%,-50%);font-size:calc(var(--sq)*.74*1.35);line-height:1}
  .arw{position:absolute;left:0;top:0;width:var(--bs);height:var(--bs);pointer-events:none;z-index:3}
@@ -465,7 +470,7 @@ function render(){const b=S.pos.b,H=S.hint,L=S.last,LB=(S.lab&&S.lbl&&S.lbl.g===
   else if(showL&&!isB&&LB.r===r&&LB.c===c)col=bl(base,parseInt(LC[LB.t].slice(1),16),.45);
   else if(L&&((r===L.fr&&c===L.fc)||(r===L.tr&&c===L.tc)))col=bl(base,0xF2D544,.45);
   h+='<div class="sq" data-r="'+r+'" data-c="'+c+'" style="background:'+col+'">'
-   +(p===' '?'':'<i class="'+(isW(p)?'w':'b')+'">'+SYM[p.toLowerCase()]+'\uFE0E</i>')
+   +(p===' '?'':'<i class="'+(isW(p)?'w':'b')+'" data-p="'+SYM[p.toLowerCase()]+'\uFE0E">'+SYM[p.toLowerCase()]+'\uFE0E</i>')
    +(dc===0?'<span class="co" style="top:2px;left:3px;color:'+cc+'">'+(8-r)+'</span>':'')
    +(dr===7?'<span class="co" style="bottom:1px;right:3px;color:'+cc+'">'+String.fromCharCode(97+c)+'</span>':'')
    +(H&&S.pct>0&&r===H.tr&&c===H.tc?'<span class="pc">'+S.pct+'%</span>':'')
@@ -513,7 +518,7 @@ $('bMore').onclick=()=>pick('More',['Undo move','Settings','Back to menu'],i=>{
    D.on=true;S.sel=[D.r,D.c];S.tg=S.pos.lf(D.r,D.c);render();
    const pc=bd.querySelector('.sq[data-r="'+D.r+'"][data-c="'+D.c+'"] i');if(pc)pc.style.visibility='hidden';
    const ch=S.pos.b[D.r][D.c];ghost=document.createElement('div');ghost.id='ghost';
-   ghost.className=isW(ch)?'w':'b';ghost.textContent=SYM[ch.toLowerCase()]+'\uFE0E';document.body.appendChild(ghost)}
+   ghost.className=isW(ch)?'w':'b';ghost.textContent=SYM[ch.toLowerCase()]+'\uFE0E';ghost.setAttribute('data-p',ghost.textContent);
   ghost.style.left=e.clientX+'px';ghost.style.top=(e.clientY-cell(e.clientX,e.clientY).cw*.4)+'px';
   e.preventDefault()});
  function end(e,cancel){if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(!d.on)return;
