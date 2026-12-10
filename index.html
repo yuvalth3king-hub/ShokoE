@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -293,8 +293,8 @@ function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}ca
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
 function loadCfg(){const c=ld(CK,{});if(LEVELS.includes(c.elo))Engine.elo=c.elo;if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
  if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
- S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab}
-function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab})}
+ S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab;S.eng=c.eng===1?1:0}
+function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab,eng:S.eng})}
 loadCfg();
 function record(e){if(S.rec)return;S.rec=true;let r='D';
  if(e.startsWith('Checkmate'))r=((!S.pos.w)===S.uw)?'W':'L';
@@ -310,14 +310,15 @@ function showHist(){const h=ld(HK,[]),it=[];
  pick('History',it,i=>{if(i===it.length-1)pick('Clear all history?',['Clear','Cancel'],j=>{if(j===0)sv(HK,[])})})}
 
 function settings(){
- pick('Settings',['Engine Level: '+Engine.elo,'Theme: '+TN[S.th],'Brilliant moves: '+BN[Engine.bril],'Move labels: '+(S.lab?'On':'Off'),'Accuracy: '+Engine.acc+'%','Gambit: '+(S.gam?'On':'Off'),'Trap: '+(S.trp?'On':'Off'),'Close'],i=>{
-  if(i===7)return;
-  if(i===0){pick('Engine Level (Elo)',LEVELS.map(String),j=>{Engine.elo=LEVELS[j];saveCfg();settings()});return}
-  if(i===1){S.th=(S.th+1)%TN.length;if(S.pos)render()}
-  else if(i===2)Engine.bril=(Engine.bril+1)%3;
-  else if(i===3){S.lab=!S.lab;if(S.pos)render()}
-  else if(i===4)Engine.acc=Engine.acc<=70?100:Engine.acc-5;
-  else if(i===5){S.gam=!S.gam;if(!S.gam&&!S.trp)info('')}
+ pick('Settings',['Engine: '+(S.eng===1?'Stockfish':'Shoko'),'Engine Level: '+Engine.elo,'Theme: '+TN[S.th],'Brilliant moves: '+BN[Engine.bril],'Move labels: '+(S.lab?'On':'Off'),'Accuracy: '+Engine.acc+'%','Gambit: '+(S.gam?'On':'Off'),'Trap: '+(S.trp?'On':'Off'),'Close'],i=>{
+  if(i===8)return;
+  if(i===0){S.eng=S.eng===1?0:1;sfBad=false;sfWarned=false}
+  else if(i===1){pick('Engine Level (Elo)',LEVELS.map(String),j=>{Engine.elo=LEVELS[j];saveCfg();settings()});return}
+  else if(i===2){S.th=(S.th+1)%TN.length;if(S.pos)render()}
+  else if(i===3)Engine.bril=(Engine.bril+1)%3;
+  else if(i===4){S.lab=!S.lab;if(S.pos)render()}
+  else if(i===5)Engine.acc=Engine.acc<=70?100:Engine.acc-5;
+  else if(i===6){S.gam=!S.gam;if(!S.gam&&!S.trp)info('')}
   else{S.trp=!S.trp;if(!S.gam&&!S.trp)info('')}
   saveCfg();settings()})}
 
@@ -327,14 +328,65 @@ function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+M
  if(S.uw){e.style.left='0';e.style.right='auto'}else{e.style.left='auto';e.style.right='0'}
  $('evt').textContent=Engine.fmt(s)}
  /* ---------- engine in a worker (falls back to main thread) ---------- */
-function stopWorker(){if(wk){wk.terminate();wk=null}}
-function think(pos,full){return new Promise(res=>{
+function stopWorker(){if(wk){wk.terminate();wk=null}sfStop()}
+function thinkShoko(pos,full){return new Promise(res=>{
  const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril,acc:Engine.acc};
  const sync=()=>setTimeout(()=>{const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());Engine.degrade(pos.copy(),r,full);res(r)},40);
  try{if(!wk){const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
    wk=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))}
   wk.onmessage=e=>{if(e.data.id===id)res(e.data)};wk.onerror=()=>{wk=null;sync()};wk.postMessage(job)}catch(_){sync()}})}
 
+/* ---------- Stockfish (optional) ---------- */
+const SFM=1e5;
+let sf=null,sfBad=false,sfFin=null,sfWarned=false;
+function sfInit(){
+ if(sf||sfBad)return;
+ try{sf=new Worker('stockfish-19-lite-single.js');
+  sf.onerror=()=>{sfBad=true;sf=null;if(sfFin){const f=sfFin;sfFin=null;f(null)}};
+  sf.postMessage('uci')}catch(_){sfBad=true;sf=null}}
+function sfStop(){if(sf){try{sf.terminate()}catch(_){}sf=null}
+ if(sfFin){const f=sfFin;sfFin=null;f({move:null,cancel:true})}}
+function sfScore(l){if(l.t==='cp')return l.v;const n=Math.abs(l.v);return l.v>0?SFM-(2*n-1):-(SFM-2*n)}
+function sfBuild(pos,full,bm,lines){
+ const legal=pos.legal(),mv=s=>legal.find(m=>uci(m)===s),ls=lines.filter(Boolean);
+ if(!ls.length||!bm||bm==='(none)')return null;
+ const cand=ls.map(l=>({m:mv(l.pv[0]),s:sfScore(l),pv:l.pv})).filter(c=>c.m).sort((a,b)=>b.s-a.s);
+ if(!cand.length)return null;
+ const top=cand[0].s;
+ let pk=cand.find(c=>uci(c.m)===bm);
+ if(!pk){const m=mv(bm);pk=m?{m:m,s:top,pv:[bm]}:cand[0]}
+ if(Engine.acc<100&&Math.random()*100>=Engine.acc){
+  const pool=cand.filter(c=>c!==pk&&top-c.s<=(100-Engine.acc)*8);
+  if(pool.length)pk=pool[Math.floor(Math.random()*pool.length)]}
+ const r={move:pk.m,score:pos.w?pk.s:-pk.s,brilliant:false};
+ if(full){let sum=0,mine=0;for(const c of cand){const e=Math.exp((c.s-top)/70);sum+=e;if(c===pk)mine=e}
+  r.conf=Math.max(1,Math.min(99,Math.round(100*mine/sum)));
+  const rp=pk.pv[1];if(rp){const af=pos.copy();af.make(pk.m);const rm=af.legal().find(m=>uci(m)===rp);if(rm)r.reply=rm}}
+ return r}
+function sfThink(pos,full){return new Promise(res=>{
+ sfInit();if(!sf){res(null);return}
+ const w=sf,lines=[],multi=(full||Engine.acc<100)?4:1,
+  ms=full?1500:Math.max(500,Math.min(2500,(Engine.elo-1500)*2));
+ let done=false,tm=null;
+ const fin=r=>{if(done)return;done=true;clearTimeout(tm);w.removeEventListener('message',on);sfFin=null;res(r)};
+ const on=e=>{const t=typeof e.data==='string'?e.data:'';
+  if(t.startsWith('info')&&t.includes(' pv ')){
+   const mp=+((t.match(/multipv (\d+)/)||[0,1])[1]),sm=t.match(/score (cp|mate) (-?\d+)/),pv=t.split(' pv ')[1];
+   if(sm&&pv)lines[mp]={t:sm[1],v:+sm[2],pv:pv.trim().split(' ')}}
+  else if(t.startsWith('bestmove'))fin(sfBuild(pos,full,t.split(' ')[1],lines))};
+ sfFin=fin;
+ tm=setTimeout(()=>{sfBad=true;try{w.terminate()}catch(_){}if(sf===w)sf=null;fin(null)},ms+10000);
+ w.addEventListener('message',on);
+ w.postMessage('setoption name MultiPV value '+multi);
+ if(full)w.postMessage('setoption name UCI_LimitStrength value false');
+ else{w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+Math.max(1320,Math.min(3190,Engine.elo)))}
+ w.postMessage(S.played.length?'position startpos moves '+S.played.join(' '):'position startpos');
+ w.postMessage('go movetime '+ms)})}
+async function think(pos,full){
+ if(S.eng===1){const r=await sfThink(pos,full);
+  if(r)return r;
+  if(sfBad&&!sfWarned){sfWarned=true;info('Stockfish not found – using Shoko engine')}}
+ return thinkShoko(pos,full)}
 let lw=null,LID=0;
 function labelMove(pos,mv){return new Promise(res=>{
  const id=++LID,job={id:id,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},mv:mv};
@@ -388,7 +440,7 @@ async function suggest(){const bk=bookMove();
  if(!r.move)return;S.pend=r.move;S.hint=r.move;S.pct=r.conf||0;if(r.brilliant)S.badge=[r.move.tr,r.move.tc];
  pushEval(r.score);render();
  let t='Best: '+nice(r.move)+'   Eval: '+Engine.fmt(r.score);
- if(r.reply)t+='\nLikely reply: '+nice(r.reply)+' ('+r.rconf+'%)';
+  if(r.reply)t+='\nLikely reply: '+nice(r.reply)+(r.rconf?' ('+r.rconf+'%)':'');
  status(t)}
 
  /* ---------- board ---------- */
