@@ -523,7 +523,8 @@ $('bMore').onclick=()=>pick('More',['Undo move','Settings','Back to menu'],i=>{
    D.on=true;S.sel=[D.r,D.c];S.tg=S.pos.lf(D.r,D.c);render();
    const pc=bd.querySelector('.sq[data-r="'+D.r+'"][data-c="'+D.c+'"] i');if(pc)pc.style.visibility='hidden';
    const ch=S.pos.b[D.r][D.c];ghost=document.createElement('div');ghost.id='ghost';
-   ghost.className=isW(ch)?'w':'b';ghost.textContent=SYM[ch.toLowerCase()]+'\uFE0E';ghost.setAttribute('data-p',ghost.textContent);
+   ghost.className=isW(ch)?'w':'b';ghost.textContent=SYM[ch.toLowerCase()]+'\uFE0E';
+   ghost.setAttribute('data-p',ghost.textContent);document.body.appendChild(ghost)}
   ghost.style.left=e.clientX+'px';ghost.style.top=(e.clientY-cell(e.clientX,e.clientY).cw*.4)+'px';
   e.preventDefault()});
  function end(e,cancel){if(!D||e.pointerId!==D.id)return;const d=D;D=null;if(!d.on)return;
