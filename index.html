@@ -264,7 +264,7 @@ Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
 ({Pos,Engine,isW,hash});
      </script>
      <script>
-const VER='v0.5.0';
+const VER='v0.6.0';
 const SRC=document.getElementById('core').textContent;
 const {Pos,Engine,isW}=(0,eval)(SRC);
 const $=id=>document.getElementById(id);
@@ -322,9 +322,9 @@ function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}ca
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
 function loadCfg(){const c=ld(CK,{});if(LEVELS.includes(c.elo))Engine.elo=c.elo;if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
  if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
- S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab;S.eng=c.eng===1?1:0}
-function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab,eng:S.eng})}
-loadCfg();
+ S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab;S.eng=c.eng===1?1:0;S.cg=!!c.cg;S.ct=!!c.ct}
+function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab,eng:S.eng,cg:S.cg,ct:S.ct})}
+ loadcfg()
 function record(e){if(S.rec)return;S.rec=true;let r='D';
  if(e.startsWith('Checkmate'))r=((!S.pos.w)===S.uw)?'W':'L';
  const h=ld(HK,[]);h.unshift({vs:S.vs,r:r,w:S.uw,elo:Engine.elo,pl:S.played.length,t:Date.now()});sv(HK,h.slice(0,60))}
@@ -339,17 +339,20 @@ function showHist(){const h=ld(HK,[]),it=[];
  pick('History',it,i=>{if(i===it.length-1)pick('Clear all history?',['Clear','Cancel'],j=>{if(j===0)sv(HK,[])})})}
 
 function settings(){
- pick('Settings',['Engine: '+(S.eng===1?'Stockfish':'Shoko'),'Engine Level: '+Engine.elo,'Theme: '+TN[S.th],'Brilliant moves: '+BN[Engine.bril],'Move labels: '+(S.lab?'On':'Off'),'Accuracy: '+Engine.acc+'%','Gambit: '+(S.gam?'On':'Off'),'Trap: '+(S.trp?'On':'Off'),'Close'],i=>{
-  if(i===8)return;
-  if(i===0){S.eng=S.eng===1?0:1;sfBad=false;sfWarned=false}
-  else if(i===1){pick('Engine Level (Elo)',LEVELS.map(String),j=>{Engine.elo=LEVELS[j];saveCfg();settings()});return}
-  else if(i===2){S.th=(S.th+1)%TN.length;if(S.pos)render()}
-  else if(i===3)Engine.bril=(Engine.bril+1)%3;
-  else if(i===4){S.lab=!S.lab;if(S.pos)render()}
-  else if(i===5)Engine.acc=Engine.acc<=70?100:Engine.acc-5;
-  else if(i===6){S.gam=!S.gam;if(!S.gam&&!S.trp)info('')}
-  else{S.trp=!S.trp;if(!S.gam&&!S.trp)info('')}
-  saveCfg();settings()})}
+ const it=[
+  ['Engine: '+(S.eng===1?'Stockfish':'Shoko'),()=>{S.eng=S.eng===1?0:1;sfBad=false;sfWarned=false}],
+  ['Engine Level: '+Engine.elo,()=>{pick('Engine Level (Elo)',LEVELS.map(String),j=>{Engine.elo=LEVELS[j];saveCfg();settings()});return 1}],
+  ['Theme: '+TN[S.th],()=>{S.th=(S.th+1)%TN.length;if(S.pos)render()}],
+  ['Brilliant moves: '+BN[Engine.bril],()=>{Engine.bril=(Engine.bril+1)%3}],
+  ['Move labels: '+(S.lab?'On':'Off'),()=>{S.lab=!S.lab;if(S.pos)render()}],
+  ['Accuracy: '+Engine.acc+'%',()=>{Engine.acc=Engine.acc<=70?100:Engine.acc-5}],
+  ['Gambit: '+(S.gam?'On':'Off'),()=>{S.gam=!S.gam}],
+  ['Trap: '+(S.trp?'On':'Off'),()=>{S.trp=!S.trp}],
+  ['Counter gambit: '+(S.cg?'On':'Off'),()=>{S.cg=!S.cg}],
+  ['Counter trap: '+(S.ct?'On':'Off'),()=>{S.ct=!S.ct}],
+  ['Close',()=>1]
+ ];
+ pick('Settings',it.map(x=>x[0]),i=>{if(it[i][1]())return;saveCfg();settings()})}
 
 /* ---------- evaluation bar ---------- */
 function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+Math.exp(-s/400))-1),e=$('evf');
@@ -466,13 +469,15 @@ async function engMove(){S.busy=true;status('Engine thinking…');const id=S.gid
  if(r.move){pushEval(r.score);play(r.move);if(r.brilliant){S.badge=[r.move.tr,r.move.tc];render()}}}
 async function suggest(){const bk=bookMove();
  if(bk){S.pend=bk;S.hint=bk;S.pct=100;render();status('Book move: '+nice(bk));return}
+ const al=bookWatch();if(al&&al.kind==='Gambit')info('Opponent’s gambit: '+al.name);
  S.busy=true;status('Analyzing…');const id=S.gid,r=await think(S.pos,true);if(id!==S.gid)return;S.busy=false;
  if(!r.move)return;S.pend=r.move;S.hint=r.move;S.pct=r.conf||0;if(r.brilliant)S.badge=[r.move.tr,r.move.tc];
  pushEval(r.score);render();
  let t='Best: '+nice(r.move)+'   Eval: '+Engine.fmt(r.score);
-  if(r.reply)t+='\nLikely reply: '+nice(r.reply)+(r.rconf?' ('+r.rconf+'%)':'');
- status(t)}
-
+ if(r.reply)t+='\nLikely reply: '+nice(r.reply)+(r.rconf?' ('+r.rconf+'%)':'');
+ status(t);
+ if(al&&al.kind==='Trap'){const m=S.pos.legal().find(x=>uci(x)===al.exp);
+  if(m){const k=await labelMove(S.pos.copy(),m);if(id===S.gid&&k>=4)info('Trap alert: '+al.name+' – avoid '+nice(m))}}}
  /* ---------- board ---------- */
 function arrow(){const H=S.hint;if(!H)return'';
  const f=v=>S.uw?v:7-v,x1=f(H.fc)+.5,y1=f(H.fr)+.5,x2=f(H.tc)+.5,y2=f(H.tr)+.5,
