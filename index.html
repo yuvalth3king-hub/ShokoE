@@ -324,7 +324,7 @@ function loadCfg(){const c=ld(CK,{});if(LEVELS.includes(c.elo))Engine.elo=c.elo;
  if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
  S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab;S.eng=c.eng===1?1:0;S.cg=!!c.cg;S.ct=!!c.ct}
 function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab,eng:S.eng,cg:S.cg,ct:S.ct})}
- loadcfg()
+loadCfg();
 function record(e){if(S.rec)return;S.rec=true;let r='D';
  if(e.startsWith('Checkmate'))r=((!S.pos.w)===S.uw)?'W':'L';
  const h=ld(HK,[]);h.unshift({vs:S.vs,r:r,w:S.uw,elo:Engine.elo,pl:S.played.length,t:Date.now()});sv(HK,h.slice(0,60))}
