@@ -455,10 +455,11 @@ function after(){const p=S.pos,ck=Pos.chk(p.b,p.w),e=ended();S.over=false;
  if(S.vs){if(p.w!==S.uw)engMove()}
  else if(p.w===S.uw)suggest();
  else{info('');status('Opponent’s turn – tap their move'+(ck?' – CHECK':''))}}
-function bookMove(){if(!S.gam&&!S.trp){info('');return null}
+function bookMove(){if(!S.gam&&!S.trp&&!S.cg&&!S.ct){info('');return null}
  const h=bookFind(S.played,S.pos.w);
  if(h){const m=S.pos.legal().find(x=>uci(x)===h.mv);if(m){info(h.kind+': '+h.name);return m}}
- info('Out of book');return null}
+ const n=S.played.length;
+ info(n>0&&bookAny(S.played.slice(0,-1))&&!bookAny(S.played)?'Out of book':'');return null}
 async function engMove(){S.busy=true;status('Engine thinking…');const id=S.gid,bk=bookMove();
  if(bk){setTimeout(()=>{if(id!==S.gid)return;S.busy=false;play(bk)},600);return}
  const r=await think(S.pos,false);if(id!==S.gid)return;S.busy=false;
