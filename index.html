@@ -61,6 +61,8 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
 .chip{flex:1;text-align:center;font:700 13px system-ui;padding:6px;border-radius:7px;border:1px solid #ffffff14}
 #accW{background:#e8e6e3;color:#1b1b1b}
 #accB{background:#1b1b1b;color:#e8e6e3}
+ #vipb{display:none;font:800 12px system-ui;letter-spacing:.18em;padding:4px 14px;border-radius:99px;color:#3a2a00;background:linear-gradient(135deg,#fff176,#ffc107,#ffe57f);border:1px solid #fff9c4;box-shadow:0 0 12px #ffc10088;animation:vp 2.2s ease-in-out infinite}
+@keyframes vp{50%{box-shadow:0 0 20px #ffc107cc}}
  @media(max-width:360px){.menu h1{font-size:32px}.menu{width:min(100%,320px)}}
 </style>
 </head>
@@ -73,7 +75,7 @@ d.onclick=function(){d.remove()};document.body.appendChild(d)};
  </script>
 <div id="app">
  <div class="menu" id="menu">
-  <h1>ShokoEngine</h1><p>Your chess analysis engine</p>
+    <h1>ShokoEngine</h1><div id="vipb">&#9733; VIP</div><p>Your chess analysis engine</p>
   <button class="btn p" id="mPlay">Play vs Engine</button>
   <button class="btn" id="mAn">Find Best Move</button>
   <button class="btn" id="mHist">History</button>
@@ -340,6 +342,46 @@ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
 function loadCfg(){const c=ld(CK,{});if(LEVELS.includes(c.elo))Engine.elo=c.elo;if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
  if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
  S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab;S.eng=c.eng===1?1:0;S.cg=!!c.cg;S.ct=!!c.ct;Engine.mode=(c.mode===0||c.mode===2)?c.mode:1}
+      /* ---------- VIP ---------- */
+const SF_VIP_ONLY=true; // false = Stockfish לכולם
+const VIP_SALT='web1';
+const VIP_HASHES=['42edca8dc84dfd1b93d039512d87172acc17af37'];
+const VK='shoko_vip';
+let vipFails=0,vipLockUntil=0;
+function paintVip(){const e=$('vipb');if(e)e.style.display=S.vip?'block':'none'}
+function loadVip(){let h='';try{h=localStorage.getItem(VK)||''}catch(_){}S.vip=VIP_HASHES.includes(h);paintVip()}
+async function vipHash(code){
+ const enc=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode('shoko:'+VIP_SALT),iterations:10000,hash:'SHA-1'},key,160);
+ return[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function vipOff(){try{localStorage.removeItem(VK)}catch(_){}S.vip=false;if(SF_VIP_ONLY)S.eng=0;saveCfg();paintVip()}
+function askCode(){
+ const d=$('dlg'),box=d.firstElementChild;
+ box.innerHTML='<h3>VIP code</h3>';
+ const inp=document.createElement('input');
+ inp.type='text';inp.placeholder='XXX-XXX-XXX-XXX';inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;
+ inp.style.cssText='width:100%;font:700 18px monospace;text-align:center;padding:12px;margin:6px 0;border-radius:7px;border:1px solid #ffffff22;background:#1b1b1b;color:#fff';
+ const msg=document.createElement('div');
+ msg.style.cssText='min-height:18px;color:#e5534b;font-size:12px;text-align:center;margin-bottom:6px';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:6px';
+ const btn=(t,primary,f)=>{const b=document.createElement('button');b.textContent=t;
+  b.style.cssText='flex:1;text-align:center;border-radius:7px;padding:12px;'+(primary?'background:#81B64C;color:#1b1b1b;font-weight:700':'background:#3d3a37');
+  b.onclick=f;row.appendChild(b)};
+ inp.oninput=()=>{const c=inp.value.replace(/[^A-Za-z0-9]/g,'').slice(0,12);inp.value=c.replace(/(.{3})(?=.)/g,'$1-')};
+ btn('Cancel',false,()=>{d.style.display='none';settings()});
+ btn('Unlock',true,async()=>{
+  if(Date.now()<vipLockUntil){msg.textContent='Too many attempts. Wait a moment.';return}
+  const code=inp.value.replace(/[^A-Za-z0-9]/g,'');
+  if(code.length!==12){msg.textContent='Wrong code';return}
+  if(!(window.crypto&&crypto.subtle)){msg.textContent='Needs a secure (https) page';return}
+  const h=await vipHash(code);
+  if(VIP_HASHES.includes(h)){try{localStorage.setItem(VK,h)}catch(_){}S.vip=true;paintVip();d.style.display='none';settings();return}
+  msg.textContent='Wrong code';
+  if(++vipFails>=5){vipFails=0;vipLockUntil=Date.now()+30000}});
+ box.appendChild(inp);box.appendChild(msg);box.appendChild(row);
+ d.style.display='flex';inp.focus()}
+loadVip();
 function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab,eng:S.eng,cg:S.cg,ct:S.ct,mode:Engine.mode})}
 loadCfg();
 function record(e){if(S.rec)return;S.rec=true;let r='D';
@@ -356,18 +398,21 @@ function showHist(){const h=ld(HK,[]),it=[];
  pick('History',it,i=>{if(i===it.length-1)pick('Clear all history?',['Clear','Cancel'],j=>{if(j===0)sv(HK,[])})})}
 
 function settings(){
+ const sfOk=S.vip||!SF_VIP_ONLY;
  const it=[
-  ['Engine: '+(S.eng===1?'Stockfish':'Shoko'),()=>{S.eng=S.eng===1?0:1;sfBad=false;sfWarned=false}],
+  sfOk?['Engine: '+(S.eng===1?'Stockfish':'Shoko'),()=>{S.eng=S.eng===1?0:1;sfBad=false;sfWarned=false}]
+      :['Engine: Shoko (Stockfish: VIP)',()=>{pick('Stockfish is VIP only',['OK'],()=>settings());return 1}],
   ['Engine Level: '+Engine.elo,()=>{pick('Engine Level (Elo)',LEVELS.map(String),j=>{Engine.elo=LEVELS[j];saveCfg();settings()});return 1}],
   ['Theme: '+TN[S.th],()=>{S.th=(S.th+1)%TN.length;if(S.pos)render()}],
   ['Brilliant moves: '+BN[Engine.bril],()=>{Engine.bril=(Engine.bril+1)%3}],
   ['Move labels: '+(S.lab?'On':'Off'),()=>{S.lab=!S.lab;if(S.pos)render()}],
   ['Accuracy: '+Engine.acc+'%',()=>{Engine.acc=Engine.acc<=70?100:Engine.acc-5}],
-    ['Find Best Move mode: '+['Bullet','Blitz','Rapid'][Engine.mode|0],()=>{Engine.mode=((Engine.mode|0)+1)%3}],
+  ['Find Best Move mode: '+['Bullet','Blitz','Rapid'][Engine.mode|0],()=>{Engine.mode=((Engine.mode|0)+1)%3}],
   ['Gambit: '+(S.gam?'On':'Off'),()=>{S.gam=!S.gam}],
   ['Trap: '+(S.trp?'On':'Off'),()=>{S.trp=!S.trp}],
   ['Counter gambit: '+(S.cg?'On':'Off'),()=>{S.cg=!S.cg}],
   ['Counter trap: '+(S.ct?'On':'Off'),()=>{S.ct=!S.ct}],
+  [S.vip?'VIP: Active (tap to remove)':'VIP: Enter code',()=>{if(S.vip){vipOff();return}askCode();return 1}],
   ['Close',()=>1]
  ];
  pick('Settings',it.map(x=>x[0]),i=>{if(it[i][1]())return;saveCfg();settings()})}
@@ -433,7 +478,7 @@ function sfThink(pos,full){return new Promise(res=>{
  w.postMessage(S.played.length?'position startpos moves '+S.played.join(' '):'position startpos');
  w.postMessage('go movetime '+ms)})}
 async function think(pos,full){
- if(S.eng===1){const r=await sfThink(pos,full);
+  if(S.eng===1&&(S.vip||!SF_VIP_ONLY)){const r=await sfThink(pos,full);
   if(r)return r;
   if(sfBad&&!sfWarned){sfWarned=true;info('Stockfish not found – using Shoko engine')}}
  return thinkShoko(pos,full)}
