@@ -403,8 +403,8 @@ function sfBuild(pos,full,bm,lines){
  return r}
 function sfThink(pos,full){return new Promise(res=>{
  sfInit();if(!sf){res(null);return}
- const w=sf,lines=[],multi=(full||Engine.acc<100)?4:1,
-  ms=full?[500,1500,4000][Engine.mode|0]:
+  const w=sf,lines=[],multi=(full||Engine.acc<100)?4:1,
+  ms=full?[500,1500,4000][Engine.mode|0]:Math.max(500,Math.min(2500,(Engine.elo-1500)*2));
  let done=false,tm=null;
  const fin=r=>{if(done)return;done=true;clearTimeout(tm);w.removeEventListener('message',on);sfFin=null;res(r)};
  const on=e=>{const t=typeof e.data==='string'?e.data:'';
