@@ -152,7 +152,7 @@ function hash(pos){let a=0,b=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=
  class Srch{
  constructor(){this.n=0;this.stop=false;this.kil=[];this.hist=Array.from({length:2},()=>Array.from({length:64},()=>Array(64).fill(0)))}
  run(pos,elo,bril){
-  const dm=elo<=1700?3:elo<=1900?4:elo<=2100?5:elo<=2300?6:elo<=2500?8:12,tm=elo<=1700?400:elo<=1900?800:elo<=2100?1500:elo<=2300?2500:elo<=2500?4000:6000;
+    const dm=elo<=1000?1:elo<=1400?2:elo<=1700?3:elo<=1900?4:elo<=2100?5:elo<=2300?6:elo<=2500?8:12,tm=elo<=1200?150:elo<=1400?250:elo<=1700?400:elo<=1900?800:elo<=2100?1500:elo<=2300?2500:elo<=2500?4000:6000;
   const moves=pos.legal(),res={move:null,score:0,brilliant:false};if(!moves.length)return res;
   if(TT.size>400000)TT.clear();this.dl=Date.now()+tm;let best=moves[0],bs=0,done=0;
   for(let d=1;d<=dm;d++){if(Date.now()>this.dl)break;this.order(pos,moves,best,0);let ib=null,al=-INF;
