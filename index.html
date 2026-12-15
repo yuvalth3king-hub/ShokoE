@@ -226,7 +226,7 @@ function hash(pos){let a=0,b=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=
    if(c2.pseudoAll().some(x=>x.tr===m.tr&&x.tc===m.tc))loss-=val(pos.b[cp.fr][cp.fc]);if(loss>worst)worst=loss}
   return worst-gain>=300}
 }
-const Engine={elo:2100,bril:1,search(pos){return new Srch().run(pos,this.elo,this.bril)},
+const Engine={elo:2100,bril:1,search(pos,tm2,dd){return new Srch().run(pos,this.elo,this.bril,tm2,dd)},
  fmt(s){if(Math.abs(s)>MATE-100){return(s>0?'+':'-')+'M'+Math.floor((MATE-Math.abs(s)+1)/2)}return(s>=0?'+':'')+(s/100).toFixed(2)}};
 
 Srch.prototype.rank=function(pos,d,ms){this.dl=Date.now()+ms;this.stop=false;const o=[];o.partial=false;
