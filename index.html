@@ -234,10 +234,12 @@ Srch.prototype.rank=function(pos,d,ms){this.dl=Date.now()+ms;this.stop=false;con
  o.sort((a,b)=>b.s-a.s);return o};
 const pct=(l,pk,pt)=>{const t=l[0].s;let sum=0,mine=0;for(const c of l){const e=Math.exp((c.s-t)/70);sum+=e;if(same(c.m,pk))mine=e}
  const p=Math.max(1,Math.min(99,Math.round(100*mine/sum)));return pt?Math.min(p,80):p};
-Engine.hint=function(pos){const r=this.search(pos);if(!r.move)return r;const S=new Srch(),mine=S.rank(pos,3,700);
+Engine.mode=1;
+Engine.hint=function(pos){const m=[[.35,-2,300],[1,0,700],[2.5,2,1500]][Engine.mode|0]||[1,0,700];
+ const r=this.search(pos,m[0],m[1]);if(!r.move)return r;const S=new Srch(),mine=S.rank(pos,3,m[2]);
  if(mine.length)r.conf=pct(mine,r.move,mine.partial);
  const af=pos.copy();af.make(r.move);
- if(af.legal().length){const op=S.rank(af,3,700);if(op.length){r.reply=op[0].m;r.rconf=pct(op,r.reply,op.partial)}}
+ if(af.legal().length){const op=S.rank(af,3,m[2]);if(op.length){r.reply=op[0].m;r.rconf=pct(op,r.reply,op.partial)}}
  return r};
 Engine.acc=100;
 Engine.eff=function(){const e=Engine.elo;return Math.min(Engine.acc,e<=1000?55:e<=1200?65:e<=1400?80:100)};
