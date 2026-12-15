@@ -327,8 +327,8 @@ function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}ca
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
 function loadCfg(){const c=ld(CK,{});if(LEVELS.includes(c.elo))Engine.elo=c.elo;if(c.bril===0||c.bril===1||c.bril===2)Engine.bril=c.bril;
  if(c.acc>=70&&c.acc<=100)Engine.acc=c.acc;
- S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab;S.eng=c.eng===1?1:0;S.cg=!!c.cg;S.ct=!!c.ct}
-function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab,eng:S.eng,cg:S.cg,ct:S.ct})}
+ S.th=Math.max(0,Math.min(2,c.th|0));S.gam=!!c.gam;S.trp=!!c.trp;S.lab=!!c.lab;S.eng=c.eng===1?1:0;S.cg=!!c.cg;S.ct=!!c.ct;Engine.mode=(c.mode===0||c.mode===2)?c.mode:1}
+function saveCfg(){sv(CK,{elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,th:S.th,gam:S.gam,trp:S.trp,lab:S.lab,eng:S.eng,cg:S.cg,ct:S.ct,mode:Engine.mode})}
 loadCfg();
 function record(e){if(S.rec)return;S.rec=true;let r='D';
  if(e.startsWith('Checkmate'))r=((!S.pos.w)===S.uw)?'W':'L';
@@ -351,6 +351,7 @@ function settings(){
   ['Brilliant moves: '+BN[Engine.bril],()=>{Engine.bril=(Engine.bril+1)%3}],
   ['Move labels: '+(S.lab?'On':'Off'),()=>{S.lab=!S.lab;if(S.pos)render()}],
   ['Accuracy: '+Engine.acc+'%',()=>{Engine.acc=Engine.acc<=70?100:Engine.acc-5}],
+    ['Find Best Move mode: '+['Bullet','Blitz','Rapid'][Engine.mode|0],()=>{Engine.mode=((Engine.mode|0)+1)%3}],
   ['Gambit: '+(S.gam?'On':'Off'),()=>{S.gam=!S.gam}],
   ['Trap: '+(S.trp?'On':'Off'),()=>{S.trp=!S.trp}],
   ['Counter gambit: '+(S.cg?'On':'Off'),()=>{S.cg=!S.cg}],
@@ -367,9 +368,9 @@ function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+M
  /* ---------- engine in a worker (falls back to main thread) ---------- */
 function stopWorker(){if(wk){wk.terminate();wk=null}sfStop()}
 function thinkShoko(pos,full){return new Promise(res=>{
- const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril,acc:Engine.acc};
+ const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,mode:Engine.mode};
  const sync=()=>setTimeout(()=>{const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());Engine.degrade(pos.copy(),r,full);res(r)},40);
- try{if(!wk){const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
+ try{if(!wk){const code=SRC+"\nonmessage=e=>{Engine.elo=e.data.elo;Engine.bril=e.data.bril;Engine.acc=e.data.acc;Engine.mode=e.data.mode;const p=Pos.from(e.data.pos),r=e.data.full?Engine.hint(p):Engine.search(p);Engine.degrade(p.copy(),r,e.data.full);r.id=e.data.id;postMessage(r)};";
    wk=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})))}
   wk.onmessage=e=>{if(e.data.id===id)res(e.data)};wk.onerror=()=>{wk=null;sync()};wk.postMessage(job)}catch(_){sync()}})}
 
@@ -403,7 +404,7 @@ function sfBuild(pos,full,bm,lines){
 function sfThink(pos,full){return new Promise(res=>{
  sfInit();if(!sf){res(null);return}
  const w=sf,lines=[],multi=(full||Engine.acc<100)?4:1,
-  ms=full?1500:Math.max(500,Math.min(2500,(Engine.elo-1500)*2));
+  ms=full?[500,1500,4000][Engine.mode|0]:
  let done=false,tm=null;
  const fin=r=>{if(done)return;done=true;clearTimeout(tm);w.removeEventListener('message',on);sfFin=null;res(r)};
  const on=e=>{const t=typeof e.data==='string'?e.data:'';
