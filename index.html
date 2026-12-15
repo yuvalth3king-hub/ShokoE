@@ -57,7 +57,11 @@ body{background:radial-gradient(ellipse at 50% 35%,#302E2B 0%,#262421 72%)}
 #dlg h3{margin:8px 10px;font-size:15px}
  #dlg button{display:block;width:100%;text-align:left;padding:13px 12px;border:0;background:none;color:var(--tx);font:inherit;border-radius:6px}
 #dlg button:active{background:var(--btn)}
-@media(max-width:360px){.menu h1{font-size:32px}.menu{width:min(100%,320px)}}
+#acc{display:flex;gap:6px;width:100%}
+.chip{flex:1;text-align:center;font:700 13px system-ui;padding:6px;border-radius:7px;border:1px solid #ffffff14}
+#accW{background:#e8e6e3;color:#1b1b1b}
+#accB{background:#1b1b1b;color:#e8e6e3}
+ @media(max-width:360px){.menu h1{font-size:32px}.menu{width:min(100%,320px)}}
 </style>
 </head>
 <body>
@@ -77,6 +81,7 @@ d.onclick=function(){d.remove()};document.body.appendChild(d)};
  <div id="game">
   <div class="top"><div class="card" id="status"></div><button class="btn" id="bGear">&#9881;</button></div>
   <div id="ev"><i id="evf"></i><span id="evt">0.00</span></div>
+    <div id="acc"><div class="chip" id="accW">White  –</div><div class="chip" id="accB">Black  –</div></div>
   <div id="board"></div>
   <div class="row">
    <button class="btn" id="bSide">Side: WHITE</button>
@@ -266,7 +271,14 @@ Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
  if(loss<=10){const sec=rk.length>1?cl(rk[1].s):top,wp=s=>50+50*(2/(1+Math.exp(-.00368208*s))-1);
   return(top-sec>=300&&wp(top)-wp(sec)>=20&&top<600)?2:1}
  if(loss<=50)return 3;if(loss<=100)return 4;if(loss<=250)return 5;return 6};
-({Pos,Engine,isW,hash});
+Engine.wp=s=>50+50*(2/(1+Math.exp(-.00368208*Math.max(-1500,Math.min(1500,s))))-1);
+Engine.measure=function(pos,mv){if(pos.legal().length<=1)return 100;
+ const n=pos.legal().length,rk=new Srch().rank(pos,3,1200);if(rk.partial||rk.length<n)return -1;
+ let mine=null;for(const c of rk)if(same(c.m,mv)){mine=c.s;break}
+ if(mine===null)return -1;
+ const d=Math.max(0,Engine.wp(rk[0].s)-Engine.wp(mine));
+ return Math.max(0,Math.min(100,Math.round(103.1668*Math.exp(-.04354*d)-3.1669)))};
+      ({Pos,Engine,isW,hash});
      </script>
      <script>
 const VER='v0.6.0';
@@ -366,7 +378,7 @@ function pushEval(s){const big=Math.abs(s)>99000,f=big?(s>0?100:0):50+50*(2/(1+M
  if(S.uw){e.style.left='0';e.style.right='auto'}else{e.style.left='auto';e.style.right='0'}
  $('evt').textContent=Engine.fmt(s)}
  /* ---------- engine in a worker (falls back to main thread) ---------- */
-function stopWorker(){if(wk){wk.terminate();wk=null}sfStop()}
+function stopWorker(){if(wk){wk.terminate();wk=null}sfStop();if(aw){aw.terminate();aw=null;apend.clear()}}
 function thinkShoko(pos,full){return new Promise(res=>{
  const id=++JOB,job={id:id,full:full,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},elo:Engine.elo,bril:Engine.bril,acc:Engine.acc,mode:Engine.mode};
  const sync=()=>setTimeout(()=>{const r=full?Engine.hint(pos.copy()):Engine.search(pos.copy());Engine.degrade(pos.copy(),r,full);res(r)},40);
@@ -436,19 +448,33 @@ async function tagMove(before,m){const id=S.gid,n=S.played.length;
  const t=await labelMove(before,m);
  if(id!==S.gid||S.played.length<n||!S.lab)return;
  S.lbl={r:m.tr,c:m.tc,t:t,n:n,g:id};render()}
+      /* ---------- accuracy per side ---------- */
+let aw=null,AID=0;const apend=new Map();
+function accAvg(par){let s=0,n=0;for(let i=par;i<S.acc.length;i+=2){const v=S.acc[i];if(v>=0){s+=v;n++}}return n?Math.round(s/n):-1}
+function showAcc(){const w=accAvg(0),b=accAvg(1);
+ $('accW').textContent='White  '+(w<0?'–':w+'%');$('accB').textContent='Black  '+(b<0?'–':b+'%')}
+function accMove(pos,mv){return new Promise(res=>{
+ const id=++AID,job={id:id,pos:{b:pos.b,w:pos.w,cs:pos.cs,ep:pos.ep},mv:mv};
+ const sync=()=>setTimeout(()=>res(Engine.measure(pos.copy(),mv)),60);
+ try{if(!aw){const code=SRC+"\nonmessage=e=>{postMessage({id:e.data.id,t:Engine.measure(Pos.from(e.data.pos),e.data.mv)})};";
+   aw=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+   aw.onmessage=e=>{const f=apend.get(e.data.id);if(f){apend.delete(e.data.id);f(e.data.t)}};
+   aw.onerror=()=>{aw=null;apend.forEach(f=>f(-1));apend.clear()}}
+  apend.set(id,res);aw.postMessage(job)}catch(_){sync()}})}
       /* ---------- game flow ---------- */
 function clr(){S.sel=null;S.tg=[]}
 function clrHint(){S.hint=null;S.pend=null;S.badge=null;S.pct=0}
-function reset(){stopWorker();S.gid++;S.pos=new Pos();S.hist=[];S.played=[];S.keys=[hash(S.pos)];S.hm=0;S.rec=false;S.last=null;S.over=false;S.busy=false;
- clr();clrHint();info('');pushEval(0);render();after()}
-function play(m){const b=S.pos.b,pawn=b[m.fr][m.fc].toLowerCase()==='p',cap=b[m.tr][m.tc]!==' '||(pawn&&m.fc!==m.tc),before=S.pos.copy(),mine=!S.vs||before.w===S.uw;
+function reset(){stopWorker();S.gid++;S.pos=new Pos();S.hist=[];S.played=[];S.acc=[];S.keys=[hash(S.pos)];S.hm=0;S.rec=false;S.last=null;S.over=false;S.busy=false;
+ clr();clrHint();info('');pushEval(0);showAcc();render();after()}
+function play(m){const b=S.pos.b,pawn=b[m.fr][m.fc].toLowerCase()==='p',cap=b[m.tr][m.tc]!==' '||(pawn&&m.fc!==m.tc),before=S.pos.copy(),mine=!S.vs||before.w===S.uw,gid=S.gid,idx=S.acc.length;
  S.hist.push({pos:S.pos.copy(),last:S.last,hm:S.hm});S.played.push(uci(m));S.pos.make(m);S.hm=(pawn||cap)?0:S.hm+1;S.keys.push(hash(S.pos));S.last=m;
+ S.acc.push(-1);accMove(before,m).then(v=>{if(gid===S.gid&&idx<S.acc.length){S.acc[idx]=v;showAcc()}});
  clr();clrHint();render();after();
  if(S.lab&&mine)tagMove(before,m)}
 function undo(){if(S.busy&&S.vs)return;const n=(S.vs&&S.pos.w===S.uw)?2:1;if(S.hist.length<n)return;
  stopWorker();S.gid++;S.busy=false;if(S.rec){unrecord();S.rec=false}S.over=false;
- for(let i=0;i<n;i++){const h=S.hist.pop();S.pos=h.pos;S.last=h.last;S.hm=h.hm;S.played.pop();S.keys.pop()}
- clr();clrHint();pushEval(0);render();after()}
+ for(let i=0;i<n;i++){const h=S.hist.pop();S.pos=h.pos;S.last=h.last;S.hm=h.hm;S.played.pop();S.keys.pop();S.acc.pop()}
+ clr();clrHint();pushEval(0);showAcc();render();after()}
 function insuf(b){const mi=[];
  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const l=b[r][c].toLowerCase();if(l===' '||l==='k')continue;if(l==='n'||l==='b')mi.push([l,(r+c)%2]);else return false}
  if(mi.length<=1)return true;return mi.every(x=>x[0]==='b'&&x[1]===mi[0][1])}
