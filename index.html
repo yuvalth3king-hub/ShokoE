@@ -239,19 +239,21 @@ Engine.hint=function(pos){const r=this.search(pos);if(!r.move)return r;const S=n
  if(af.legal().length){const op=S.rank(af,3,700);if(op.length){r.reply=op[0].m;r.rconf=pct(op,r.reply,op.partial)}}
  return r};
 Engine.acc=100;
-Engine.degrade=function(pos,r,full){const acc=Engine.acc;
- if(!r||!r.move||acc>=100||Math.random()*100<acc)return;
- const rk=new Srch().rank(pos,3,700);if(rk.length<2)return;
- const top=rk[0].s,margin=(100-acc)*8,
-  pool=rk.filter(c=>!same(c.m,r.move)&&top-c.s<=margin);
+Engine.eff=function(){const e=Engine.elo;return Math.min(Engine.acc,e<=1000?55:e<=1200?65:e<=1400?80:100)};
+Engine.degrade=function(pos,r,full){const acc=Engine.eff();
+ if(!r||!r.move||acc>=100)return;
+ const q=Math.min(.8,(100-acc)/40);if(Math.random()>=q)return;
+ const rk=new Srch().rank(pos,3,900);if(rk.length<2)return;
+ const cl=s=>Math.max(-1500,Math.min(1500,s)),top=cl(rk[0].s),
+  maxLoss=Math.min(220,(100-acc)*6+40),floor=Math.min(top,-100),
+  pool=rk.filter(c=>!same(c.m,r.move)&&top-cl(c.s)>=15&&top-cl(c.s)<=maxLoss&&cl(c.s)>=floor);
  if(!pool.length)return;
- const pk=pool[Math.floor(Math.random()*pool.length)].m;
- r.move=pk;r.brilliant=false;
+ const pk=pool[Math.floor(Math.random()*pool.length)];
+ r.move=pk.m;r.brilliant=false;
  if(!full)return;
- r.conf=pct(rk,pk,rk.partial);r.reply=null;r.rconf=0;
- const af=pos.copy();af.make(pk);
- if(af.legal().length){const op=new Srch().rank(af,3,700);
-  if(op.length){r.reply=op[0].m;r.rconf=pct(op,r.reply,op.partial)}}};
+ r.conf=pct(rk,pk.m,rk.partial);r.reply=null;r.rconf=0;
+ const af=pos.copy();af.make(pk.m);
+ if(af.legal().length){const op=new Srch().rank(af,3,700);if(op.length){r.reply=op[0].m;r.rconf=pct(op,r.reply,op.partial)}}};
 Engine.classify=function(pos,mv){if(pos.legal().length<=1)return 7;
  const rk=new Srch().rank(pos,3,1200);if(!rk.length||rk.partial)return 3;
  const cl=s=>Math.max(-1500,Math.min(1500,s));
