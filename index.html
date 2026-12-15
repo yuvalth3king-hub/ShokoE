@@ -300,7 +300,7 @@ function bookWatch(){const n=S.played.length;if(n<2||(n%2===0)!==S.uw)return nul
  const g=S.gam?(scan(GAMBITS,5,4)||scan(XG,5,4)):null;return g?{...g,kind:'Gambit'}:null}
 
  /* ---------- state ---------- */
-const LI=[0xEEEED2,0xE9D8B8,0xD9DEE3],DA=[0x769656,0xA77F5C,0x7B8CA3],TN=['Green','Walnut','Slate'],LEVELS=[1700,1900,2100,2300,2500,2800],BN=['No','Sometimes','Yes'];
+const LI=[0xEEEED2,0xE9D8B8,0xD9DEE3],DA=[0x769656,0xA77F5C,0x7B8CA3],TN=['Green','Walnut','Slate'],LEVELS=[1000,1200,1400,1700,1900,2100,2300,2500,2800],BN=['No','Sometimes','Yes'];
 const PN={q:'Queen',r:'Rook',b:'Bishop',n:'Knight'};
 const SYM={k:'\u265A',q:'\u265B',r:'\u265C',b:'\u265D',n:'\u265E',p:'\u265F'};
 const S={vs:true,uw:true,pos:null,hist:[],played:[],keys:[],hm:0,rec:false,last:null,over:false,busy:false,gid:0,sel:null,tg:[],hint:null,pend:null,pct:0,badge:null,th:0,gam:false,trp:false,lab:false,lbl:null,noClick:0};
