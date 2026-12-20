@@ -1,0 +1,60 @@
+ShokoEngine – Privacy Policy
+
+Last Updated: December 20, 2026
+
+1. Introduction
+
+ShokoEngine is an open-source project committed to respecting user privacy.
+
+This Privacy Policy explains what information may be collected when accessing or using ShokoEngine.
+
+2. Information Collection
+
+ShokoEngine does not intentionally collect, store, or process personal information through its own website or application.
+
+We do not currently operate:
+
+- User registration systems.
+- User accounts or login systems.
+- Personal data databases.
+- User tracking or analytics systems.
+
+3. Third-Party Services
+
+ShokoEngine does not currently integrate third-party analytics, advertising, or tracking services directly into its website or application.
+
+However, third-party hosting providers or platforms used to distribute ShokoEngine may independently collect technical information according to their own privacy policies.
+
+4. Open Source Transparency
+
+ShokoEngine is an open-source project.
+
+Users can inspect the publicly available source code to understand how the project operates and how information is handled.
+
+5. Cookies and Tracking
+
+ShokoEngine does not intentionally use tracking cookies or behavioral tracking technologies.
+
+Any cookies or technical data used by hosting providers are governed by their respective policies.
+
+6. Data Security
+
+Since ShokoEngine does not intentionally maintain a personal user database, it does not currently store personal user information on its own servers.
+
+7. Children's Privacy
+
+ShokoEngine does not intentionally collect personal information from children.
+
+8. Changes to This Policy
+
+We reserve the right to update this Privacy Policy as ShokoEngine evolves.
+
+Any changes will be published through the official ShokoEngine repository or website.
+
+9. Contact
+
+For privacy-related questions or concerns, contact the ShokoEngine team through the official Discord server.
+
+---
+
+ShokoEngine respects your privacy and is committed to transparency.
