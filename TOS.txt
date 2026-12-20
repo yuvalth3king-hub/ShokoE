@@ -1,0 +1,83 @@
+ShokoEngine – Terms of Service
+
+Last Updated: December 20, 2026
+
+1. Acceptance of Terms
+
+By accessing, downloading, installing, or using ShokoEngine, you agree to these Terms of Service. If you do not agree with these terms, you must stop using the project.
+
+2. Usage and Restrictions
+
+You agree not to:
+
+- Use ShokoEngine for illegal or unauthorized activities.
+- Redistribute modified versions while presenting them as official releases.
+- Claim ownership of ShokoEngine or its original components.
+- Use the project to harm, exploit, or disrupt other users or services.
+- Remove copyright notices or applicable attribution.
+
+3. Distribution and Linkvertise Policy
+
+You may share official ShokoEngine links, provided that:
+
+- You do not misrepresent the project.
+- You do not distribute malicious or modified files as official releases.
+- You do not falsely claim to be affiliated with the ShokoEngine development team.
+
+Linkvertise Bypass and Unauthorized Link Sharing
+
+Certain ShokoEngine links may be protected by Linkvertise advertisements. These advertisements help support the development and maintenance of ShokoEngine.
+
+Users are strictly prohibited from sharing direct access links, bypassed links, or alternative download links obtained after completing Linkvertise advertisements, when doing so allows other users to access the content without completing the required advertisement process.
+
+Such actions undermine the project's monetization and directly affect its developer's income.
+
+Consequences:
+
+- Users who distribute these links may receive a permanent ban from the ShokoEngine Discord server and related community services.
+- Access to certain ShokoEngine services may be revoked.
+- The ShokoEngine team reserves the right to take action depending on the severity of the violation.
+
+Please respect the advertisement system and support the continued development of ShokoEngine.
+
+4. Intellectual Property
+
+ShokoEngine's original branding, design, and project materials belong to their respective owners.
+
+Third-party libraries, tools, and components remain subject to their own licenses and terms.
+
+5. Disclaimer
+
+ShokoEngine is provided "AS IS" and "AS AVAILABLE", without warranties of any kind, to the extent permitted by applicable law.
+
+We do not guarantee uninterrupted availability, error-free operation, or compatibility with every device or platform.
+
+6. Limitation of Liability
+
+To the maximum extent permitted by applicable law, the ShokoEngine developers shall not be liable for indirect, incidental, or consequential damages arising from the use or inability to use the project.
+
+Nothing in these terms excludes liability where such exclusion is prohibited by law.
+
+7. Updates and Changes
+
+We reserve the right to modify, update, suspend, or discontinue any part of ShokoEngine at any time.
+
+These Terms of Service may also be updated without prior notice. Continued use of the project after changes means you accept the updated terms, where legally permitted.
+
+8. Access Restrictions
+
+We reserve the right to restrict access to ShokoEngine services or community spaces for users who violate these terms.
+
+9. Third-Party Services
+
+ShokoEngine may interact with third-party services and platforms. We are not responsible for their availability, policies, or actions.
+
+Users are responsible for following the terms of any third-party services they use.
+
+10. Contact
+
+For questions or concerns regarding these Terms of Service, contact the ShokoEngine team through the official Discord server.
+
+---
+
+By using ShokoEngine, you acknowledge that you have read and agreed to these Terms of Service.
